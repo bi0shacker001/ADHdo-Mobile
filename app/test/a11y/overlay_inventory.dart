@@ -93,6 +93,14 @@ const overlayInventory = <String, OverlayCoverage>{
     '$_menuOfTextItems; opened at 200 % in '
     'test/app/accessibility_smoke_test.dart',
   ),
+  'features/account_settings/presentation/task_support_sheet.dart '
+      'showTaskSupportSheet showReadableCupertinoSheet': Swept(
+    'task-support form',
+  ),
+  'features/account_settings/presentation/task_support_sheet.dart '
+      'showTaskSupportSheet showModalBottomSheet': Swept(
+    'task-support form',
+  ),
   'features/account_settings/presentation/sessions_page.dart '
       '_SessionsPageState._showDetails showPickerSheet': Exempt(
     "a session's details as text rows over an End button; opened at 200 % "

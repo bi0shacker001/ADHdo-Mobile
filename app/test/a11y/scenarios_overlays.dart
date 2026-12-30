@@ -13,6 +13,7 @@ import 'package:vikunja_mobile/features/about/presentation/support_details_page.
 import 'package:vikunja_mobile/features/account_settings/presentation/avatar_crop_page.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/default_project_picker.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/one_time_secret_view.dart';
+import 'package:vikunja_mobile/features/account_settings/presentation/task_support_sheet.dart';
 import 'package:vikunja_mobile/features/accounts/presentation/account_switcher_sheet.dart';
 import 'package:vikunja_mobile/features/accounts/presentation/remove_account_dialog.dart';
 import 'package:vikunja_mobile/features/common/presentation/day_range_picker.dart';
@@ -68,6 +69,7 @@ const overlayRegistry = <String>[
   'reminders sheet',
   'assignee picker',
   'default-project picker',
+  'task-support form',
   'team picker',
   'new-team sheet',
   'team edit sheet',
@@ -281,6 +283,13 @@ final List<SweepScenario> overlayScenarios = [
       ),
     ),
     expectScreen: (_) => _byTypeName('_DefaultProjectList'),
+  ),
+  _overlay(
+    'task-support form',
+    show: (context, _) => unawaited(
+      showTaskSupportSheet(context, profile: TaskSupportProfile.defaults),
+    ),
+    expectScreen: (l10n) => find.text(l10n.taskSupportSheetIntro),
   ),
   _overlay(
     'team picker',

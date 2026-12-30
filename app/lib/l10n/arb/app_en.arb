@@ -8390,7 +8390,7 @@
       }
     }
   },
-  "widgetStaleNotice": "Open ADHdoto update",
+  "widgetStaleNotice": "Open ADHdo to update",
   "@widgetStaleNotice": {
     "description": "Above the tasks of an iPhone or iPad home-screen widget that the app has not updated since midnight: its list may be out of date, and its due dates show the date instead of Today or Tomorrow until the app updates the widget, when it is opened or in a background run."
   },
@@ -8658,7 +8658,7 @@
   "@notificationContentDueTitle": {
     "description": "Title of a due-date notification while the privacy setting hides task titles from notifications."
   },
-  "notificationContentBody": "Open ADHdoto see it",
+  "notificationContentBody": "Open ADHdo to see it",
   "@notificationContentBody": {
     "description": "Body of a reminder, due-date or activity notification while the privacy setting hides task titles from notifications; no project, name or comment is shown."
   },
@@ -8914,7 +8914,7 @@
   "@appLockPromptStuck": {
     "description": "On the lock screen and under the app lock switch when the system's prompt is still held by an earlier one that never answered; only restarting the app releases it."
   },
-  "widgetTitleHiddenHint": "Open ADHdoto see it",
+  "widgetTitleHiddenHint": "Open ADHdo to see it",
   "@widgetTitleHiddenHint": {
     "description": "Like widgetTitlesHiddenHint when the widget lists one task, which \"it\" stands for."
   },

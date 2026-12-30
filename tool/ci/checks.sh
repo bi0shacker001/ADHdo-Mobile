@@ -24,7 +24,15 @@ if [[ "$(app_lib_state)" != "$before" ]]; then
   exit 1
 fi
 
-tool/check_format.sh
+if ! tool/check_format.sh; then
+  if [[ "${CI:-}" == true ]]; then
+    # The runner has the exact formatter; show its proposed fixes rather
+    # than repeatedly guessing source layout on other machines.
+    tool/check_format.sh --fix
+    git diff --no-ext-diff -- '*.dart'
+  fi
+  exit 1
+fi
 tool/check_pure_dart_packages.sh
 python3 -I tool/build_android_notices.py --self-test
 python3 -I tool/build_android_notices.py --check

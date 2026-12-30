@@ -401,12 +401,11 @@ void main() {
       presentation: TaskSupportPresentation.checklist,
     );
 
-    UserSettingsWritePort profilePort(Dio dio) => _port(
-      dio,
-      version: '0.1.0',
-      mergePatchInfo: true,
-      profileVersion: 1,
-    );
+    UserSettingsWritePort profilePort(Dio dio) =>
+        _port(dio, version: '0.1.0', mergePatchInfo: true, profileVersion: 1);
+
+    UserSettingsWritePort v1ProfilePort(Dio dio) =>
+        _port(dio, version: 'v1', mergePatchInfo: true, profileVersion: 1);
 
     Dio patching() => fakeDio({
       '$_v2/user/settings/general': _captured('v2_patch'),
@@ -514,12 +513,7 @@ void main() {
         _port,
         (dio) => _port(dio, mergePatchInfo: true, profileVersion: 2),
         (dio) => _port(dio, version: '2.9.0', profileVersion: 1),
-        (dio) => _port(
-          dio,
-          version: 'v1',
-          mergePatchInfo: true,
-          profileVersion: 1,
-        ),
+        v1ProfilePort,
       ]) {
         final dio = patching();
 

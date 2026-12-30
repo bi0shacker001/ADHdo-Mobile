@@ -217,5 +217,27 @@ ServerConnection unknownVersionServer({
   if (v2) ApiVersion.v2,
 });
 
+/// An ADHdo server whose /info reports `task_support_profile_version`
+/// [profileVersion] and, unless [mergePatch] is false,
+/// `user_settings_merge_patch`.
+ServerConnection taskSupportServer({
+  String root = 'https://tasks.example.org/vikunja',
+  int? profileVersion = 1,
+  bool mergePatch = true,
+  Set<ApiVersion> apiVersions = const {ApiVersion.v1, ApiVersion.v2},
+}) => _connect(
+  root,
+  ServerInfo(
+    version: ServerVersion.tryParse('0.1.0'),
+    rawVersion: '0.1.0',
+    userSettingsMergePatch: mergePatch,
+    taskSupportProfileVersion: profileVersion,
+    totpEnabled: true,
+    caldavEnabled: true,
+    auth: const AuthMethods(localEnabled: true),
+  ),
+  apiVersions,
+);
+
 ServerConnection insecureServer({String root = 'http://192.168.1.20:3456'}) =>
     _connect(root, _info(version: 'v2.4.0'), {ApiVersion.v1, ApiVersion.v2});

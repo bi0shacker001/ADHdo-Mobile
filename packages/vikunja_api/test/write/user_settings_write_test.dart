@@ -30,11 +30,13 @@ UserSettingsWritePort _port(
   Dio dio, {
   String version = '2.7.0',
   bool mergePatchInfo = false,
+  int? profileVersion,
 }) {
   final hasV2 = version != 'v1';
   final info = ServerInfo(
     version: ServerVersion.tryParse(hasV2 ? version : '2.3.0'),
     userSettingsMergePatch: mergePatchInfo,
+    taskSupportProfileVersion: profileVersion,
   );
   final apiVersions = {ApiVersion.v1, if (hasV2) ApiVersion.v2};
   return createUserSettingsWritePort(
@@ -391,6 +393,149 @@ void main() {
         'PUT $_v2/user/settings/general',
         'GET $_v2/user',
       ]);
+    });
+  });
+
+  group('task support profile', () {
+    const baseline = TaskSupportProfile(
+      presentation: TaskSupportPresentation.checklist,
+    );
+
+    Dio patching() => fakeDio({
+      '$_v2/user/settings/general': _captured('v2_patch'),
+      '$_v2/user': _captured('v2_user_after_patch'),
+    });
+
+    test('an update patches the changed profile keys and the version only, '
+        'beside other settings', () async {
+      final dio = patching();
+
+      await _port(dio, profileVersion: 1).update(
+        const UserSettingsChanges(
+          minimumPriority: 4,
+          taskSupport: TaskSupportEdit(
+            baseline: baseline,
+            draft: TaskSupportProfile(
+              starting: TaskSupportAnswer.harder,
+              presentation: TaskSupportPresentation.checklist,
+            ),
+          ),
+        ),
+      );
+
+      expect(_calls(dio), [
+        'PATCH $_v2/user/settings/general',
+        'GET $_v2/user',
+      ]);
+      expect(_body(dio, 0), {
+        'frontend_settings': {
+          'minimum_priority': 4,
+          'task_support': {'version': 1, 'starting': 'harder'},
+        },
+      });
+    });
+
+    test('a new profile sends the defaults whole', () async {
+      final dio = patching();
+
+      await _port(dio, profileVersion: 1).update(
+        const UserSettingsChanges(
+          taskSupport: TaskSupportEdit(draft: TaskSupportProfile.defaults),
+        ),
+      );
+
+      expect(_body(dio, 0), {
+        'frontend_settings': {
+          'task_support': TaskSupportProfile.defaults.toWire(),
+        },
+      });
+    });
+
+    test('clearing sends an explicit null', () async {
+      final dio = patching();
+
+      await _port(dio, profileVersion: 1).update(
+        const UserSettingsChanges(
+          taskSupport: TaskSupportEdit(baseline: baseline),
+        ),
+      );
+
+      final frontend =
+          _body(dio, 0)['frontend_settings']! as Map<String, Object?>;
+      expect(frontend.containsKey('task_support'), isTrue);
+      expect(frontend['task_support'], isNull);
+    });
+
+    test('an edit that changes nothing sends nothing', () async {
+      final dio = fakeDio({'$_v2/user': _captured('v2_user_after_patch')});
+
+      await _port(dio, profileVersion: 1).update(
+        const UserSettingsChanges(
+          taskSupport: TaskSupportEdit(baseline: baseline, draft: baseline),
+        ),
+      );
+
+      expect(_calls(dio), ['GET $_v2/user']);
+    });
+
+    test('a 405 is rejected without any full replace', () async {
+      final dio = fakeDio({
+        '$_v2/user/settings/general': _byMethod({
+          'PATCH': json({'message': 'Method Not Allowed'}, status: 405),
+        }),
+        '$_v2/user': _captured('v2_user_before_put'),
+      });
+
+      await expectLater(
+        _port(dio, profileVersion: 1).update(
+          const UserSettingsChanges(
+            minimumPriority: 4,
+            taskSupport: TaskSupportEdit(draft: TaskSupportProfile.defaults),
+          ),
+        ),
+        throwsA(isA<UnexpectedResponse>()),
+      );
+
+      expect(_calls(dio), ['PATCH $_v2/user/settings/general']);
+    });
+
+    test('without the exact capability nothing is sent', () async {
+      const edit = UserSettingsChanges(
+        taskSupport: TaskSupportEdit(draft: TaskSupportProfile.defaults),
+      );
+      for (final port in <UserSettingsWritePort Function(Dio)>[
+        (dio) => _port(dio),
+        (dio) => _port(dio, profileVersion: 2),
+        (dio) => _port(dio, version: '2.6.0', profileVersion: 1),
+        (dio) => _port(dio, version: 'v1', profileVersion: 1),
+      ]) {
+        final dio = patching();
+
+        await expectLater(
+          port(dio).update(edit),
+          throwsA(isA<UnexpectedResponse>()),
+        );
+
+        expect(_calls(dio), isEmpty);
+      }
+    });
+
+    test('ordinary settings still fall back to the full replace on a '
+        'profile server', () async {
+      final dio = fakeDio({
+        '$_v2/user/settings/general': _byMethod({
+          'PATCH': json({'message': 'Method Not Allowed'}, status: 405),
+          'PUT': _captured('v2_put'),
+        }),
+        '$_v2/user': sequence([
+          _captured('v2_user_before_put'),
+          _captured('v2_user_after_put'),
+        ]),
+      });
+
+      await _port(dio, profileVersion: 1).update(_put);
+
+      expect(_calls(dio), contains('PUT $_v2/user/settings/general'));
     });
   });
 

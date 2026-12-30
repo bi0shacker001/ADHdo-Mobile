@@ -1,4 +1,5 @@
 import 'package:meta/meta.dart';
+import 'package:vikunja_domain/src/account/task_support_profile.dart';
 import 'package:vikunja_domain/src/project/project_view.dart';
 import 'package:vikunja_domain/src/task/task_relation_kind.dart';
 
@@ -147,6 +148,7 @@ final class UserSettings {
     this.defaultViewKind,
     this.defaultDueTime,
     this.defaultTaskRelationType = TaskRelationKind.related,
+    this.taskSupport,
   });
 
   static const defaultOverdueTasksRemindersTime = ClockTime(9, 0);
@@ -205,6 +207,10 @@ final class UserSettings {
   /// relation starts at.
   final TaskRelationKind defaultTaskRelationType;
 
+  /// `frontend_settings.task_support`; null when unconfigured, also for a
+  /// schema this version does not read.
+  final TaskSupportProfile? taskSupport;
+
   /// The lowest priority a task row shows; the web reads an unset value
   /// as medium.
   int get effectiveMinimumPriority => minimumPriority > 0 ? minimumPriority : 2;
@@ -234,6 +240,7 @@ final class UserSettings {
     Object? defaultViewKind = _unset,
     Object? defaultDueTime = _unset,
     TaskRelationKind? defaultTaskRelationType,
+    Object? taskSupport = _unset,
   }) => UserSettings(
     name: name ?? this.name,
     emailRemindersEnabled: emailRemindersEnabled ?? this.emailRemindersEnabled,
@@ -263,6 +270,7 @@ final class UserSettings {
     defaultDueTime: _or(defaultDueTime, this.defaultDueTime),
     defaultTaskRelationType:
         defaultTaskRelationType ?? this.defaultTaskRelationType,
+    taskSupport: _or(taskSupport, this.taskSupport),
   );
 
   static T? _or<T>(Object? given, T? current) =>
@@ -294,7 +302,8 @@ final class UserSettings {
       other.colorSchema == colorSchema &&
       other.defaultViewKind == defaultViewKind &&
       other.defaultDueTime == defaultDueTime &&
-      other.defaultTaskRelationType == defaultTaskRelationType;
+      other.defaultTaskRelationType == defaultTaskRelationType &&
+      other.taskSupport == taskSupport;
 
   @override
   int get hashCode => Object.hashAll([
@@ -319,6 +328,7 @@ final class UserSettings {
     defaultViewKind,
     defaultDueTime,
     defaultTaskRelationType,
+    taskSupport,
   ]);
 
   static bool _sameDurations(List<Duration> a, List<Duration> b) {

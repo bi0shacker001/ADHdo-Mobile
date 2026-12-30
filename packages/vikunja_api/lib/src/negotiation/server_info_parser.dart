@@ -76,6 +76,10 @@ ServerInfo parseServerInfo(Map<String, Object?> json, {Uri? serverRoot}) {
     },
     oauthRefreshCodedRefusals: _bool(json['oauth_refresh_coded_refusals']),
     userSettingsMergePatch: _bool(json['user_settings_merge_patch']),
+    taskSupportProfileVersion: switch (json['task_support_profile_version']) {
+      final int version => version,
+      _ => null,
+    },
   );
 }
 

@@ -25,10 +25,17 @@ final class UserSettingsWriteApi implements UserSettingsWritePort {
     : _transport = WriteTransport(dio, connection),
       _mergePatch =
           connection.preferredApiVersion == ApiVersion.v2 &&
-          connection.capabilities.has(Capability.userSettingsMergePatch);
+          connection.capabilities.has(Capability.userSettingsMergePatch),
+      _taskSupport = connection.supportsTaskSupportProfile;
 
   final WriteTransport _transport;
   final bool _mergePatch;
+  final bool _taskSupport;
+
+  static const _profileUnsupported = UnexpectedResponse(
+    _methodNotAllowed,
+    message: 'This server cannot store the ADHdo Home profile.',
+  );
 
   bool get _v2 => _transport.version == ApiVersion.v2;
 
@@ -37,7 +44,12 @@ final class UserSettingsWriteApi implements UserSettingsWritePort {
     if (changes.isEmpty) return await _read();
     final topLevel = _topLevel(changes);
     final frontend = _frontend(changes);
+    // The profile has no full-replace fallback: a replace would rewrite
+    // every setting from a read that may be stale.
+    final needsProfile = changes.taskSupportEdit != null;
+    if (needsProfile && !_taskSupport) throw _profileUnsupported;
     if (!_mergePatch || !await _patch(topLevel, frontend)) {
+      if (needsProfile) throw _profileUnsupported;
       await _replace(topLevel, frontend);
     }
     try {
@@ -238,5 +250,7 @@ final class UserSettingsWriteApi implements UserSettingsWritePort {
       'time_format': change.value?.wireName,
     if (changes.defaultViewKind case final change?)
       'default_view': change.value?.wireName,
+    if (changes.taskSupportEdit case final edit?)
+      'task_support': edit.toPatch(),
   };
 }

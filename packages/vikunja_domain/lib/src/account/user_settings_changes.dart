@@ -1,4 +1,5 @@
 import 'package:meta/meta.dart';
+import 'package:vikunja_domain/src/account/task_support_profile.dart';
 import 'package:vikunja_domain/src/account/user_settings.dart';
 import 'package:vikunja_domain/src/project/project_view.dart';
 
@@ -50,6 +51,7 @@ final class UserSettingsChanges {
     this.dateDisplay,
     this.timeFormat,
     this.defaultViewKind,
+    this.taskSupport,
   });
 
   /// Not checked by the server; an OIDC or LDAP sign-in overwrites it.
@@ -86,6 +88,15 @@ final class UserSettingsChanges {
   final SettingChange<DateDisplay>? dateDisplay;
   final SettingChange<TimeFormat>? timeFormat;
   final SettingChange<ProjectViewKind>? defaultViewKind;
+
+  /// The ADHdo Home profile; an edit that changes nothing counts as unset.
+  final TaskSupportEdit? taskSupport;
+
+  TaskSupportEdit? get _taskSupport =>
+      (taskSupport?.isNoop ?? true) ? null : taskSupport;
+
+  /// The edit to send, null when none is set.
+  TaskSupportEdit? get taskSupportEdit => _taskSupport;
 
   bool get isEmpty => this == const UserSettingsChanges();
 
@@ -125,6 +136,10 @@ final class UserSettingsChanges {
       null => settings.defaultViewKind,
       final change => change.value,
     },
+    taskSupport: switch (_taskSupport) {
+      null => settings.taskSupport,
+      final edit => edit.applyTo(settings.taskSupport),
+    },
   );
 
   @override
@@ -147,7 +162,8 @@ final class UserSettingsChanges {
       other.commentSortOrder == commentSortOrder &&
       other.dateDisplay == dateDisplay &&
       other.timeFormat == timeFormat &&
-      other.defaultViewKind == defaultViewKind;
+      other.defaultViewKind == defaultViewKind &&
+      other._taskSupport == _taskSupport;
 
   @override
   int get hashCode => Object.hashAll([
@@ -172,6 +188,7 @@ final class UserSettingsChanges {
     dateDisplay,
     timeFormat,
     defaultViewKind,
+    _taskSupport,
   ]);
 
   bool _sameReminders(List<Duration>? other) {
@@ -211,6 +228,7 @@ final class UserSettingsChanges {
       if (dateDisplay != null) 'dateDisplay: $dateDisplay',
       if (timeFormat != null) 'timeFormat: $timeFormat',
       if (defaultViewKind != null) 'defaultViewKind: $defaultViewKind',
+      if (_taskSupport != null) 'taskSupport',
     ];
     return 'UserSettingsChanges(${fields.join(', ')})';
   }

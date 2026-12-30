@@ -27,6 +27,7 @@ import 'package:vikunja_mobile/features/account_settings/presentation/account_se
 import 'package:vikunja_mobile/features/account_settings/presentation/account_settings_save.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/account_settings_sections.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/sign_in_provider_name.dart';
+import 'package:vikunja_mobile/features/account_settings/presentation/task_support_sheet.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/web_settings_page_opener.dart';
 import 'package:vikunja_mobile/features/common/presentation/centered_scroll_view.dart';
 import 'package:vikunja_mobile/features/common/presentation/discard_changes_dialog.dart';
@@ -362,6 +363,30 @@ class _AccountSettingsPageState extends ConsumerState<AccountSettingsPage>
     }
   }
 
+  /// The form's edit is saved only for the account it was opened for: the
+  /// account may have been switched, or need a sign-in, meanwhile.
+  Future<void> _editTaskSupport(RegisteredAccount entry) async {
+    final baseline = ref.read(accountSettingsProvider).value?.settings;
+    if (baseline == null || _saving != null) return;
+    final edit = await showTaskSupportSheet(
+      context,
+      profile: baseline.taskSupport,
+    );
+    if (edit == null || !mounted) return;
+    final active = ref.read(accountsProvider).value?.activeAccount;
+    if (active == null || active.id != entry.id || active.account.needsReauth) {
+      return;
+    }
+    if (ref.read(offlineProvider) != null ||
+        !active.connection.supportsTaskSupportProfile) {
+      return;
+    }
+    await _save(
+      AccountSettingsField.taskSupport,
+      UserSettingsChanges(taskSupport: edit),
+    );
+  }
+
   Future<void> _openWebPage(RegisteredAccount entry, WebSettingsPage page) {
     _webPageOpened = true;
     if (page == WebSettingsPage.totp) _totpPageOpened = true;
@@ -443,6 +468,7 @@ class _AccountSettingsPageState extends ConsumerState<AccountSettingsPage>
             onSaveName: () => unawaited(_saveName()),
             onSave: (field, changes) => unawaited(_save(field, changes)),
             onChoose: _chooseQuietly,
+            onEditTaskSupport: () => unawaited(_editTaskSupport(entry)),
             onOpenWeb: (page) => unawaited(_openWebPage(entry, page)),
             security: _security,
             onOpenPage: (location, {extra}) =>
@@ -476,6 +502,7 @@ class _Settings extends ConsumerWidget {
     required this.onSaveName,
     required this.onSave,
     required this.onChoose,
+    required this.onEditTaskSupport,
     required this.onOpenWeb,
     required this.security,
     required this.onOpenPage,
@@ -501,6 +528,7 @@ class _Settings extends ConsumerWidget {
   final VoidCallback onSaveName;
   final SaveSetting onSave;
   final ChooseSetting onChoose;
+  final VoidCallback onEditTaskSupport;
   final ValueChanged<WebSettingsPage> onOpenWeb;
   final SecurityOverview security;
   final void Function(String location, {Object? extra}) onOpenPage;
@@ -579,6 +607,13 @@ class _Settings extends ConsumerWidget {
         projects: projects,
         savedFilters: savedFilters,
       ),
+      if (entry.connection.supportsTaskSupportProfile)
+        taskSupportSection(
+          l10n: l10n,
+          profile: settings.taskSupport,
+          error: errors[AccountSettingsField.taskSupport],
+          onTap: canChange ? onEditTaskSupport : null,
+        ),
       timeAndLanguageSection(
         context: context,
         l10n: l10n,

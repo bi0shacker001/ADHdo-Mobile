@@ -87,6 +87,7 @@ UserSettings userSettingsFrom(
       TaskRelationKind.fromWire(kind) ?? TaskRelationKind.related,
     _ => TaskRelationKind.related,
   },
+  taskSupport: TaskSupportProfile.fromWire(frontend['task_support']),
 );
 
 // The web's getDateWithTime takes only two-digit hours, where the server's

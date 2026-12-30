@@ -20,6 +20,12 @@ enum Capability {
   /// replace every setting on a write.
   userSettingsMergePatch,
 
+  /// The server stores the ADHdo Home profile, schema version 1, in
+  /// `frontend_settings.task_support`. Needs `/api/v2`, the merge-patch
+  /// ([userSettingsMergePatch]) and `/info.task_support_profile_version`
+  /// of exactly 1; no version is assumed from the release number.
+  taskSupportProfile,
+
   /// The server keeps deleted tasks and projects in a trash for 30 days,
   /// with routes to list, restore and delete them for good. Vikunja 2.8.0
   /// and newer, on `/api/v2` only.

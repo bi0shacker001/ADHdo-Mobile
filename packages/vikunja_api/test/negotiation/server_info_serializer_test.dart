@@ -291,6 +291,36 @@ void main() {
     }
   });
 
+  test('task_support_profile_version is an exact integer and round-trips', () {
+    final info = parseServerInfo(const {
+      'version': '0.1.0',
+      'task_support_profile_version': 1,
+    });
+
+    expect(info.taskSupportProfileVersion, 1);
+    final stored = serverInfoToJson(info);
+    expect(stored['task_support_profile_version'], 1);
+    expect(parseServerInfo(stored).taskSupportProfileVersion, 1);
+  });
+
+  test('a missing or mistyped task_support_profile_version is null', () {
+    for (final extra in <Map<String, Object?>>[
+      {},
+      {'task_support_profile_version': '1'},
+      {'task_support_profile_version': 1.5},
+      {'task_support_profile_version': true},
+      {'task_support_profile_version': null},
+    ]) {
+      final info = parseServerInfo({'version': '0.1.0', ...extra});
+
+      expect(info.taskSupportProfileVersion, isNull, reason: '$extra');
+      expect(
+        serverInfoToJson(info).containsKey('task_support_profile_version'),
+        isFalse,
+      );
+    }
+  });
+
   test('an unreadable version string stays as reported', () {
     final info = parseServerInfo(const {'version': 'custom-build'});
 

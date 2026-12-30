@@ -47,6 +47,10 @@ final class ServerCapabilities {
       if (hasV2 && atLeast(2, 7)) Capability.byIndexRedirect,
       if (hasV2 && (atLeast(2, 7) || info.userSettingsMergePatch))
         Capability.userSettingsMergePatch,
+      if (hasV2 &&
+          info.userSettingsMergePatch &&
+          info.taskSupportProfileVersion == 1)
+        Capability.taskSupportProfile,
       if (hasV2 && atLeast(2, 8)) Capability.trash,
       if (hasV2 && (atLeast(2, 9) || version == null))
         Capability.askBeforeAccessLoss,

@@ -501,6 +501,11 @@ abstract interface class UserSettingsWritePort {
   /// JSON, keeping every key it does not know, and writes it back whole
   /// (v2 `PUT`, on 2.3 v1 `POST /user/settings/general`).
   ///
+  /// An ADHdo Home profile edit ([UserSettingsChanges.taskSupport]) goes
+  /// only by the merge-patch, and only when the connection
+  /// `supportsTaskSupportProfile`; without that, or on a 405, nothing is
+  /// replaced and an `UnexpectedResponse` (405) is thrown.
+  ///
   /// Refusals: a timezone the server cannot load is a `DomainError` code
   /// 1025, a default project that is archived, missing or not writable code
   /// 3017; a week start outside 0–6 or a reminder time the server cannot

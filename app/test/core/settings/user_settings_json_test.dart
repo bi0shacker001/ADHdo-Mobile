@@ -35,6 +35,31 @@ void main() {
     );
   });
 
+  test('the task support profile lives in the same cache, and an '
+      'unsupported stored schema reads as unconfigured', () {
+    const settings = UserSettings(
+      taskSupport: TaskSupportProfile(
+        starting: TaskSupportAnswer.easier,
+        presentation: TaskSupportPresentation.checklist,
+        showEffort: false,
+      ),
+    );
+
+    final stored = encodeUserSettings(settings);
+
+    expect(stored, contains('task_support'));
+    expect(decodeUserSettings(stored), settings);
+    expect(
+      encodeUserSettings(const UserSettings()),
+      isNot(contains('task_support')),
+    );
+    expect(
+      decodeUserSettings(stored.replaceFirst('"version":1', '"version":2'))
+          .taskSupport,
+      isNull,
+    );
+  });
+
   test('nothing stored yet is the defaults', () {
     expect(decodeUserSettings(null), const UserSettings());
   });

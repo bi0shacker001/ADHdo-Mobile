@@ -1466,6 +1466,103 @@ void main() {
     );
   });
 
+  group('ADHdo Home profile', () {
+    Finder row() => find.widgetWithText(ListTile, en.taskSupportRowTitle);
+
+    Future<void> openForm(WidgetTester tester) async {
+      await tapRow(tester, en.taskSupportRowTitle);
+      expect(find.byType(BottomSheet), findsOneWidget);
+    }
+
+    Future<void> tapInForm(WidgetTester tester, String label) async {
+      final button = find
+          .descendant(of: find.byType(BottomSheet), matching: find.text(label))
+          .first;
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+
+    for (final (name, connection) in [
+      ('a server that reports no profile version', fullServer270()),
+      ('a missing version', taskSupportServer(profileVersion: null)),
+      ('version 2', taskSupportServer(profileVersion: 2)),
+      ('no merge-patch', taskSupportServer(mergePatch: false)),
+      ('no /api/v2', taskSupportServer(apiVersions: const {ApiVersion.v1})),
+    ]) {
+      testWidgets('has no row on $name', (tester) async {
+        await pumpPage(tester, connection: connection);
+        await scrollTo(tester, find.text(en.accountSettingsPrivacy));
+
+        expect(row(), findsNothing);
+      });
+    }
+
+    testWidgets('is disabled while the account needs a sign-in', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        connection: taskSupportServer(),
+        needsReauth: true,
+      );
+
+      await scrollTo(tester, row());
+      expect(tester.widget<ListTile>(row()).enabled, isFalse);
+    });
+
+    testWidgets('cancel writes nothing; save sends the defaults as a new '
+        'profile and shows the privacy note', (tester) async {
+      await pumpPage(tester, connection: taskSupportServer());
+      await scrollTo(tester, row());
+      expect(find.text(en.taskSupportRowOff), findsOneWidget);
+
+      await openForm(tester);
+      expect(find.text(en.taskSupportPrivacy), findsOneWidget);
+      await tapInForm(tester, en.cancel);
+      expect(repository().changes, isEmpty);
+
+      await openForm(tester);
+      await tapInForm(tester, en.taskSupportSave);
+
+      expect(repository().changes, hasLength(1));
+      expect(
+        repository().changes.single.taskSupportEdit,
+        const TaskSupportEdit(draft: TaskSupportProfile.defaults),
+      );
+      await scrollTo(tester, row());
+      expect(find.text(en.taskSupportRowOn), findsOneWidget);
+    });
+
+    testWidgets('edits one answer and sends only that change; remove sends '
+        'a clear', (tester) async {
+      await pumpPage(
+        tester,
+        connection: taskSupportServer(),
+        state: const AccountSettingsState(
+          settings: UserSettings(taskSupport: TaskSupportProfile()),
+        ),
+      );
+
+      await openForm(tester);
+      await tapInForm(tester, en.taskSupportAnswerEasier);
+      await tapInForm(tester, en.taskSupportSave);
+
+      expect(repository().changes.single.taskSupportEdit!.toPatch(), {
+        'version': 1,
+        'starting': 'easier',
+      });
+
+      await openForm(tester);
+      await tapInForm(tester, en.taskSupportClear);
+
+      expect(repository().changes, hasLength(2));
+      expect(repository().changes.last.taskSupportEdit!.draft, isNull);
+      expect(repository().state.settings.taskSupport, isNull);
+    });
+  });
+
   testWidgets('is in German', (tester) async {
     useLocale(tester, const Locale('de'));
     await pumpPage(tester);

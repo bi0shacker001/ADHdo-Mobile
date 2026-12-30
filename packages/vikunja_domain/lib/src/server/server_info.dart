@@ -34,6 +34,7 @@ final class ServerInfo {
     this.oauthIssuer,
     this.oauthRefreshCodedRefusals = false,
     this.userSettingsMergePatch = false,
+    this.taskSupportProfileVersion,
   });
 
   /// Null when the server reported a version string we cannot interpret.
@@ -88,6 +89,11 @@ final class ServerInfo {
   /// /user/settings/general` merges the settings it is sent. False when
   /// absent or not a boolean.
   final bool userSettingsMergePatch;
+
+  /// `task_support_profile_version`: the schema version of the ADHdo Home
+  /// profile the server keeps in `frontend_settings.task_support`. Null
+  /// when absent or not an integer.
+  final int? taskSupportProfileVersion;
 }
 
 @immutable

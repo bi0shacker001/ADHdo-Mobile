@@ -21,6 +21,7 @@ enum AccountSettingsField {
   overdueTime,
   discoverableByName,
   discoverableByEmail,
+  taskSupport,
 }
 
 /// What to show at [field] when the server refused [changes]; null when
@@ -37,6 +38,9 @@ String? accountSettingsFieldError(
     (changes.timezone ?? '').replaceAll('_', ' '),
   ),
   VikunjaFailure(code: 3017) => l10n.accountSettingsDefaultProjectInvalid,
+  UnexpectedResponse(statusCode: 405)
+      when field == AccountSettingsField.taskSupport =>
+    l10n.taskSupportUnsupported,
   ValidationFailed() || VikunjaFailure(code: 2002)
       when field == AccountSettingsField.overdueTime =>
     l10n.accountSettingsOverdueTimeInvalid,

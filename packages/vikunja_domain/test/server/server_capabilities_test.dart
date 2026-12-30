@@ -47,6 +47,7 @@ const Set<Capability> _v2Only = {
   Capability.pendingEmail,
   Capability.byIndexRedirect,
   Capability.userSettingsMergePatch,
+  Capability.taskSupportProfile,
   Capability.trash,
   Capability.askBeforeAccessLoss,
   Capability.accessRemovalChoice,
@@ -658,6 +659,73 @@ void main() {
       );
       expect(capabilities.has(Capability.backgroundUpload), isTrue);
       expect(capabilities.has(Capability.backgroundUnsplash), isTrue);
+    });
+
+    group('task support profile', () {
+      ServerConnection connect({
+        int? profileVersion,
+        bool mergePatchFlag = true,
+        String version = '0.1.0',
+        Set<ApiVersion> apiVersions = _both,
+      }) {
+        final info = ServerInfo(
+          version: ServerVersion.tryParse(version),
+          userSettingsMergePatch: mergePatchFlag,
+          taskSupportProfileVersion: profileVersion,
+        );
+        return ServerConnection(
+          rootUri: Uri.parse('https://example.test'),
+          apiVersions: apiVersions,
+          info: info,
+          capabilities: ServerCapabilities.derive(
+            info: info,
+            apiVersions: apiVersions,
+          ),
+        );
+      }
+
+      test('needs v2, the merge-patch and exactly version 1', () {
+        final ok = connect(profileVersion: 1);
+        expect(ok.capabilities.has(Capability.taskSupportProfile), isTrue);
+        expect(ok.supportsTaskSupportProfile, isTrue);
+      });
+
+      test('another or no version is not supported, whatever the release', () {
+        for (final version in <int?>[null, 0, 2, -1]) {
+          final connection = connect(profileVersion: version, version: '2.9.0');
+          expect(
+            connection.capabilities.has(Capability.taskSupportProfile),
+            isFalse,
+            reason: '$version',
+          );
+          expect(connection.supportsTaskSupportProfile, isFalse);
+        }
+      });
+
+      test('without the merge-patch or without v2 it is not supported', () {
+        expect(
+          connect(
+            profileVersion: 1,
+            mergePatchFlag: false,
+          ).supportsTaskSupportProfile,
+          isFalse,
+        );
+        expect(
+          connect(
+            profileVersion: 1,
+            mergePatchFlag: false,
+            version: '2.9.0',
+          ).supportsTaskSupportProfile,
+          isFalse,
+        );
+        expect(
+          connect(
+            profileVersion: 1,
+            apiVersions: _v1,
+          ).supportsTaskSupportProfile,
+          isFalse,
+        );
+      });
     });
 
     test('the capability set is unmodifiable', () {

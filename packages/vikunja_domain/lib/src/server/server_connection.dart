@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 import 'package:vikunja_domain/src/server/api_version.dart';
+import 'package:vikunja_domain/src/server/capability.dart';
 import 'package:vikunja_domain/src/server/server_capabilities.dart';
 import 'package:vikunja_domain/src/server/server_info.dart';
 
@@ -40,6 +41,16 @@ final class ServerConnection {
 
   ApiVersion get preferredApiVersion =>
       apiVersions.contains(ApiVersion.v2) ? ApiVersion.v2 : ApiVersion.v1;
+
+  /// Whether the ADHdo Home profile can be edited: `/api/v2`, the
+  /// merge-patch the server advertises and its own profile version 1,
+  /// all three; there is no full-replace fallback for it.
+  bool get supportsTaskSupportProfile =>
+      preferredApiVersion == ApiVersion.v2 &&
+      info.taskSupportProfileVersion == 1 &&
+      info.userSettingsMergePatch &&
+      capabilities.has(Capability.userSettingsMergePatch) &&
+      capabilities.has(Capability.taskSupportProfile);
 
   Uri apiBaseUri(ApiVersion version) =>
       rootUri.replace(path: '${rootUri.path}/api/${version.pathSegment}');

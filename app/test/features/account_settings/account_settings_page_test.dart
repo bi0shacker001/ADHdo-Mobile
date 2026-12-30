@@ -1546,7 +1546,15 @@ void main() {
       );
 
       await openForm(tester);
-      await tapInForm(tester, en.taskSupportAnswerEasier);
+      final starting = find
+          .byType(DropdownButtonFormField<TaskSupportAnswer>)
+          .first;
+      await tester.ensureVisible(starting);
+      await tester.pumpAndSettle();
+      await tester.tap(starting);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(en.taskSupportAnswerEasier).last);
+      await tester.pumpAndSettle();
       await tapInForm(tester, en.taskSupportSave);
 
       expect(repository().changes.single.taskSupportEdit!.toPatch(), {

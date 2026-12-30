@@ -86,35 +86,37 @@ class _TaskSupportFormState extends State<_TaskSupportForm> {
       T value,
       List<(T, String)> options,
       ValueChanged<T> onChanged,
-    ) => Wrap(
-      spacing: 8,
-      runSpacing: 4,
-      children: [
-        for (final (option, label) in options)
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56, minWidth: 48),
-            child: ChoiceChip(
-              label: Text(label, semanticsLabel: '$questionLabel: $label'),
-              selected: value == option,
-              materialTapTargetSize: MaterialTapTargetSize.padded,
-              visualDensity: VisualDensity.standard,
-              onSelected: (_) => onChanged(option),
+    ) => Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: DropdownButtonFormField<T>(
+        initialValue: value,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: questionLabel),
+        items: [
+          for (final (option, label) in options)
+            DropdownMenuItem(
+              value: option,
+              child: Text(
+                label,
+                semanticsLabel: '$questionLabel: $label',
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-      ],
+        ],
+        onChanged: (selected) {
+          if (selected != null) onChanged(selected);
+        },
+      ),
     );
     Widget question(
       String label,
       TaskSupportAnswer value,
       ValueChanged<TaskSupportAnswer> onChanged,
-    ) => _Question(
-      label: label,
-      child: choices(label, value, [
-        (TaskSupportAnswer.unanswered, l10n.taskSupportAnswerUnanswered),
-        (TaskSupportAnswer.easier, l10n.taskSupportAnswerEasier),
-        (TaskSupportAnswer.harder, l10n.taskSupportAnswerHarder),
-      ], onChanged),
-    );
+    ) => choices(label, value, [
+      (TaskSupportAnswer.unanswered, l10n.taskSupportAnswerUnanswered),
+      (TaskSupportAnswer.easier, l10n.taskSupportAnswerEasier),
+      (TaskSupportAnswer.harder, l10n.taskSupportAnswerHarder),
+    ], onChanged);
 
     return SingleChildScrollView(
       controller: widget.scrollController,
@@ -158,25 +160,19 @@ class _TaskSupportFormState extends State<_TaskSupportForm> {
               _draft = _draft.copyWith(estimating: value);
             }),
           ),
-          _Question(
-            label: l10n.taskSupportPresentation,
-            child: choices(
-              l10n.taskSupportPresentation,
-              _draft.presentation,
-              [
-                (
-                  TaskSupportPresentation.next,
-                  l10n.taskSupportPresentationNext,
-                ),
-                (
-                  TaskSupportPresentation.checklist,
-                  l10n.taskSupportPresentationChecklist,
-                ),
-              ],
-              (value) => setState(() {
-                _draft = _draft.copyWith(presentation: value);
-              }),
-            ),
+          choices(
+            l10n.taskSupportPresentation,
+            _draft.presentation,
+            [
+              (TaskSupportPresentation.next, l10n.taskSupportPresentationNext),
+              (
+                TaskSupportPresentation.checklist,
+                l10n.taskSupportPresentationChecklist,
+              ),
+            ],
+            (value) => setState(() {
+              _draft = _draft.copyWith(presentation: value);
+            }),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
@@ -217,31 +213,4 @@ class _TaskSupportFormState extends State<_TaskSupportForm> {
       ),
     );
   }
-}
-
-class _Question extends StatelessWidget {
-  const new({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 16),
-    child: Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: label,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ExcludeSemantics(
-            child: Text(label, style: Theme.of(context).textTheme.titleSmall),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(width: double.infinity, child: child),
-        ],
-      ),
-    ),
-  );
 }

@@ -1535,6 +1535,41 @@ void main() {
       expect(find.text(en.taskSupportRowOn), findsOneWidget);
     });
 
+    testWidgets('answer menu has question labels and keyboard selection', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      addTearDown(semantics.dispose);
+      await pumpPage(tester, connection: taskSupportServer());
+      await openForm(tester);
+      final starting = find
+          .byType(DropdownButtonFormField<TaskSupportAnswer>)
+          .first;
+      await tester.ensureVisible(starting);
+      await tester.pumpAndSettle();
+      await tester.tap(starting);
+      await tester.pumpAndSettle();
+      expect(
+        find.bySemanticsLabel(
+          RegExp('${en.taskSupportStarting}: ${en.taskSupportAnswerEasier}'),
+        ),
+        findsWidgets,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(
+        tester.state<FormFieldState<TaskSupportAnswer>>(starting).value,
+        TaskSupportAnswer.easier,
+      );
+      await tapInForm(tester, en.taskSupportSave);
+      expect(
+        repository().changes.single.taskSupportEdit?.draft?.starting,
+        TaskSupportAnswer.easier,
+      );
+    });
+
     testWidgets('edits one answer and sends only that change; remove sends '
         'a clear', (tester) async {
       await pumpPage(

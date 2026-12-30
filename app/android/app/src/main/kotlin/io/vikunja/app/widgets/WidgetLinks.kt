@@ -12,7 +12,7 @@ import java.net.URLEncoder
 // widget-link key from host.json as k (none before the app wrote it), so the
 // app tells them from a forged link that may not switch accounts.
 internal object WidgetLinks {
-    private const val SCHEME = "vikunja-io.vikunja.app"
+    private const val SCHEME = "vikunja-com.oniimediaworks.adhdo"
     private const val HOST = "widget"
 
     fun configure(appWidgetId: Int, key: String?): Uri = Uri.parse(configureLink(appWidgetId, key))

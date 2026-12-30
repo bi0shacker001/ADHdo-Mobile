@@ -17,7 +17,7 @@ void main() {
       ];
 
       expect(keys, ['com.apple.security.application-groups']);
-      expect(plist, contains('<string>group.io.vikunja.app</string>'));
+      expect(plist, contains('<string>group.com.oniimediaworks.adhdo</string>'));
       expect(plist, isNot(contains('keychain-access-groups')));
     });
   }

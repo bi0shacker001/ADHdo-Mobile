@@ -4,7 +4,7 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>io.vikunja.app.sync</string>
+		<string>com.oniimediaworks.adhdo.sync</string>
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
@@ -19,7 +19,7 @@
 		<string>ru</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>Vikunja</string>
+	<string>ADHdo</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -27,7 +27,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Vikunja</string>
+	<string>ADHdo</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -40,10 +40,10 @@
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>CFBundleURLName</key>
-			<string>io.vikunja.app</string>
+			<string>com.oniimediaworks.adhdo</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>vikunja-io.vikunja.app</string>
+				<string>vikunja-com.oniimediaworks.adhdo</string>
 			</array>
 		</dict>
 	</array>
@@ -59,15 +59,15 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Vikunja uses the camera to take photos you attach to tasks or use as your avatar.</string>
+	<string>ADHdo uses the camera to take photos you attach to tasks or use as your avatar.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Vikunja uses Face ID to unlock the app when the app lock is on.</string>
+	<string>ADHdo uses Face ID to unlock the app when the app lock is on.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>The app connects to the Vikunja server you enter, which may run on your local network.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Vikunja saves attachments you choose to your photos.</string>
+	<string>ADHdo saves attachments you choose to your photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Vikunja lets you choose photos to attach to tasks or use as your avatar.</string>
+	<string>ADHdo lets you choose photos to attach to tasks or use as your avatar.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

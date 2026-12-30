@@ -410,8 +410,8 @@ void main() {
       );
       expect(authorizeUrl.queryParameters, {
         'response_type': 'code',
-        'client_id': 'vikunja-io.vikunja.app',
-        'redirect_uri': 'vikunja-io.vikunja.app://oauth/callback',
+        'client_id': 'vikunja-com.oniimediaworks.adhdo',
+        'redirect_uri': 'vikunja-com.oniimediaworks.adhdo://oauth/callback',
         'state': hasLength(22),
         'code_challenge': hasLength(43),
         'code_challenge_method': 'S256',

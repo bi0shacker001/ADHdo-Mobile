@@ -73,8 +73,8 @@ void main() {
 
     final registration = workmanager.registrations.single;
     expect(registration.kind, 'periodic');
-    expect(registration.uniqueName, 'io.vikunja.app.sync');
-    expect(registration.taskName, 'io.vikunja.app.sync');
+    expect(registration.uniqueName, 'com.oniimediaworks.adhdo.sync');
+    expect(registration.taskName, 'com.oniimediaworks.adhdo.sync');
     expect(registration.arguments, {
       'frequency': const Duration(minutes: 30),
       'initialDelay': null,

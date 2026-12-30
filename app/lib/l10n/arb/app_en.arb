@@ -1,5 +1,5 @@
 {
-  "appTitle": "Vikunja",
+  "appTitle": "ADHdo",
   "@appTitle": {
     "description": "Name of the app, shown in the task switcher and on the connect screen. A brand name: do not translate."
   },
@@ -22,7 +22,6 @@
       }
     }
   },
-  "connectTryDemo": "Try the public demo",
   "failureInvalidAddressTitle": "That doesn't look like a server address",
   "@failureInvalidAddressTitle": {
     "description": "Title of the connect failure when the typed text is not a web address the app can open."
@@ -1779,7 +1778,7 @@
   "@backgroundSyncLimitedTitle": {
     "description": "Title of a note in the Account tab's Sync section and on the notification setup screen when the device keeps the app from syncing in the background, which is what keeps the user signed in."
   },
-  "backgroundSyncLimitedIos": "Background App Refresh is off for Vikunja. If you don't open the app for 3 days, you'll need to sign in again.",
+  "backgroundSyncLimitedIos": "Background App Refresh is off for ADHdo. If you don't open the app for 3 days, you'll need to sign in again.",
   "@backgroundSyncLimitedIos": {
     "description": "Body of the note backgroundSyncLimitedTitle on iOS. Background App Refresh is the name of the iOS setting; use the name iOS uses in the language. The server ends a session after 3 days without a sync."
   },
@@ -3128,7 +3127,7 @@
       }
     }
   },
-  "activityNotificationUntitled": "Vikunja",
+  "activityNotificationUntitled": "ADHdo",
   "@activityNotificationUntitled": {
     "description": "Title of an activity notification whose task, project or team has no name."
   },
@@ -4425,8 +4424,8 @@
   "@editorImageNotAdded": {
     "description": "Shown in the description editor when the user chose Save while an image was still uploading and then went back while the save waited for it: the upload stops and the description is saved without the image. Also shown when the user chose Save in the leave dialog while a picked image was still being made ready for upload, and when an image finished uploading after the editor stopped and the user saved the kept changes or left the editor before the reloaded editor was ready (the image stays in the task's attachments)."
   },
-  "shareSignedOut": "Sign in to Vikunja first, then share again.",
-  "shareOwnFilesRefused": "Files can't be shared from Vikunja into Vikunja. To add one to another task, use Save to device, then add it from Files.",
+  "shareSignedOut": "Sign in to ADHdo first, then share again.",
+  "shareOwnFilesRefused": "Files can't be shared from ADHdo into ADHdo. To add one to another task, use Save to device, then add it from Files.",
   "@shareOwnFilesRefused": {
     "description": "Android: shown when the user picked Vikunja in the system share sheet that Vikunja's own Share of an attachment opened. Save to device is the attachment menu entry, Files the source in a task's Add attachment menu."
   },
@@ -4436,7 +4435,7 @@
   },
   "sharePickAccountTitle": "Share to which account?",
   "sharePickAccountBody": "What you share goes to that account's server.",
-  "shareSheetTitle": "Share to Vikunja",
+  "shareSheetTitle": "Share to ADHdo",
   "shareAddToTask": "Add to task",
   "shareFiles": "Files",
   "shareRemoveFile": "Remove {name}",
@@ -6452,7 +6451,7 @@
   "@accountServerHeading": {
     "description": "Account tab section near the end with the server's Vikunja version, its connection settings and the server's notices."
   },
-  "accountAppVersion": "Vikunja app {version} ({build})",
+  "accountAppVersion": "ADHdo app {version} ({build})",
   "@accountAppVersion": {
     "description": "The app's version line at the end of the Account tab, under its label accountAboutLine; a tap opens the About page. “Vikunja app” rather than “Vikunja”, so that the number does not read as the server's version.",
     "placeholders": {
@@ -6466,7 +6465,7 @@
       }
     }
   },
-  "accountAppVersionWithoutBuild": "Vikunja app {version}",
+  "accountAppVersionWithoutBuild": "ADHdo app {version}",
   "@accountAppVersionWithoutBuild": {
     "description": "The app's version line when the build number is unknown.",
     "placeholders": {
@@ -8391,7 +8390,7 @@
       }
     }
   },
-  "widgetStaleNotice": "Open Vikunja to update",
+  "widgetStaleNotice": "Open ADHdoto update",
   "@widgetStaleNotice": {
     "description": "Above the tasks of an iPhone or iPad home-screen widget that the app has not updated since midnight: its list may be out of date, and its due dates show the date instead of Today or Tomorrow until the app updates the widget, when it is opened or in a background run."
   },
@@ -8478,7 +8477,7 @@
   "@widgetsHowToHeading": {
     "description": "Heading above the platform's steps to place a widget."
   },
-  "widgetsHowToIos": "Touch and hold an empty spot on your Home Screen, tap Edit, then Add Widget, and look for Vikunja. To choose the account and the list, touch and hold the widget and tap Edit Widget.",
+  "widgetsHowToIos": "Touch and hold an empty spot on your Home Screen, tap Edit, then Add Widget, and look for ADHdo. To choose the account and the list, touch and hold the widget and tap Edit Widget.",
   "@widgetsHowToIos": {
     "description": "iOS steps to place and set up a widget."
   },
@@ -8643,7 +8642,7 @@
   "@widgetsEntryTitle": {
     "description": "Account tab entry to the home-screen widgets page."
   },
-  "widgetsHowToAndroid": "Touch and hold an empty spot on your home screen, tap Widgets and look for Vikunja. To choose the account and the list, tap the widget under “On your home screen” below. Some home screens also offer this in the widget's settings when you touch and hold it.",
+  "widgetsHowToAndroid": "Touch and hold an empty spot on your home screen, tap Widgets and look for ADHdo. To choose the account and the list, tap the widget under “On your home screen” below. Some home screens also offer this in the widget's settings when you touch and hold it.",
   "@widgetsHowToAndroid": {
     "description": "Android steps to place and set up a widget. Below Android 12 and on some launchers the widgets page is the only way to set one up."
   },
@@ -8659,7 +8658,7 @@
   "@notificationContentDueTitle": {
     "description": "Title of a due-date notification while the privacy setting hides task titles from notifications."
   },
-  "notificationContentBody": "Open Vikunja to see it",
+  "notificationContentBody": "Open ADHdoto see it",
   "@notificationContentBody": {
     "description": "Body of a reminder, due-date or activity notification while the privacy setting hides task titles from notifications; no project, name or comment is shown."
   },
@@ -8739,7 +8738,7 @@
   "@privacyAppLockHeading": {
     "description": "Heading of the app lock settings on the privacy page."
   },
-  "privacyAppLockSwitch": "Lock Vikunja",
+  "privacyAppLockSwitch": "Lock ADHdo",
   "@privacyAppLockSwitch": {
     "description": "Switch that turns the app lock on or off."
   },
@@ -8759,7 +8758,7 @@
   "@privacyLockAfter": {
     "description": "Setting: how long the app may be away before it locks; its value is one of the Lock after choices."
   },
-  "privacyLockAfterRestart": "Vikunja always locks after a restart.",
+  "privacyLockAfterRestart": "ADHdo always locks after a restart.",
   "@privacyLockAfterRestart": {
     "description": "Under the Lock after setting."
   },
@@ -8767,11 +8766,11 @@
   "@privacyAppLockNoDone": {
     "description": "Android only, while the app lock is on: info line under the app lock switch on the privacy page and under the Reminders and Due dates switches in the notification settings. Done and Snooze are the actions of these notifications (notificationActionDone, notificationActionSnooze10Minutes)."
   },
-  "privacyAppSwitcherHidden": "While the lock is on, the app switcher hides Vikunja's content.",
+  "privacyAppSwitcherHidden": "While the lock is on, the app switcher hides ADHdo's content.",
   "@privacyAppSwitcherHidden": {
     "description": "Info line on the privacy page: the app lock also hides the app's content in the app switcher."
   },
-  "privacyAppSwitcherBestEffort": "While the lock is on, the app switcher hides Vikunja's content as far as this Android version allows. To be sure, turn on Block screenshots.",
+  "privacyAppSwitcherBestEffort": "While the lock is on, the app switcher hides ADHdo's content as far as this Android version allows. To be sure, turn on Block screenshots.",
   "@privacyAppSwitcherBestEffort": {
     "description": "Info line on the privacy page on Android 12 and older, where hiding the app switcher's thumbnail is best effort."
   },
@@ -8783,7 +8782,7 @@
   "@privacyBlockScreenshots": {
     "description": "Switch (Android only) that keeps the app out of screenshots, screen recordings and the app overview."
   },
-  "privacyBlockScreenshotsSubtitle": "Also hides Vikunja from screen recordings and the app switcher.",
+  "privacyBlockScreenshotsSubtitle": "Also hides ADHdo from screen recordings and the app switcher.",
   "@privacyBlockScreenshotsSubtitle": {
     "description": "Under the Block screenshots switch."
   },
@@ -8815,7 +8814,7 @@
   "@privacyNotificationContentNoTitlesSubtitle": {
     "description": "Under the Never show task titles choice."
   },
-  "privacyNotificationContentIosHint": "iOS decides this for each app: in Settings › Notifications › Vikunja, set Show Previews to When Unlocked.",
+  "privacyNotificationContentIosHint": "iOS decides this for each app: in Settings › Notifications › ADHdo, set Show Previews to When Unlocked.",
   "@privacyNotificationContentIosHint": {
     "description": "iOS only, under the Hide on the lock screen choice: the app cannot hide the content itself; the system setting does. Use the names of the iOS Settings app."
   },
@@ -8863,11 +8862,11 @@
   "@crashReportsQuestionDecline": {
     "description": "Button of the crash report question: the app sends no crash reports. Going back answers the same."
   },
-  "privacySettingsUnreadable": "Your privacy settings couldn't be read, so Vikunja locked itself. Choose them again here.",
+  "privacySettingsUnreadable": "Your privacy settings couldn't be read, so ADHdo locked itself. Choose them again here.",
   "@privacySettingsUnreadable": {
     "description": "Note on the privacy page when the stored settings could not be read; the app was locked for safety and shows the defaults."
   },
-  "appLockPromptReason": "Unlock Vikunja",
+  "appLockPromptReason": "Unlock ADHdo",
   "@appLockPromptReason": {
     "description": "Reason shown in the system's biometric or screen lock prompt when the app lock asks to unlock the app."
   },
@@ -8883,7 +8882,7 @@
   "@privacySaveFailed": {
     "description": "Error under a setting of the privacy page, crash reports included, when its change could not be stored on the device."
   },
-  "appLockTitle": "Vikunja is locked",
+  "appLockTitle": "ADHdo is locked",
   "@appLockTitle": {
     "description": "Heading of the lock screen shown while the app lock is on and the app is locked."
   },
@@ -8899,7 +8898,7 @@
   "@appLockLockedOut": {
     "description": "On the lock screen when the system locked out biometrics or the screen lock after too many failed attempts."
   },
-  "appLockUnavailable": "Vikunja couldn't check your screen lock. Try again.",
+  "appLockUnavailable": "ADHdo couldn't check your screen lock. Try again.",
   "@appLockUnavailable": {
     "description": "On the lock screen when the system's authentication failed for a reason other than a cancel or a lockout."
   },
@@ -8911,15 +8910,15 @@
   "@appLockPromptHint": {
     "description": "Subtitle of the Android system prompt for the app lock (under the app's name, above the reason). At most 60 characters."
   },
-  "appLockPromptStuck": "The unlock prompt doesn't respond. Close Vikunja completely and open it again.",
+  "appLockPromptStuck": "The unlock prompt doesn't respond. Close ADHdo completely and open it again.",
   "@appLockPromptStuck": {
     "description": "On the lock screen and under the app lock switch when the system's prompt is still held by an earlier one that never answered; only restarting the app releases it."
   },
-  "widgetTitleHiddenHint": "Open Vikunja to see it",
+  "widgetTitleHiddenHint": "Open ADHdoto see it",
   "@widgetTitleHiddenHint": {
     "description": "Like widgetTitlesHiddenHint when the widget lists one task, which \"it\" stands for."
   },
-  "widgetTitlesHiddenHint": "{count, plural, other{Open Vikunja to see them}}",
+  "widgetTitlesHiddenHint": "{count, plural, other{Open ADHdo to see them}}",
   "@widgetTitlesHiddenHint": {
     "description": "Shown in a home-screen list widget below the task count, instead of the task rows, while the privacy setting hides task titles in widgets; for two or more tasks (widgetTitleHiddenHint is for one). count is the number of tasks, for example 5, and is not shown: every plural form refers to several tasks.",
     "placeholders": {
@@ -9851,7 +9850,7 @@
   "@widgetConfigureUnknownTitle": {
     "description": "Shown instead of the widget setup when a link names a widget that is not one of the app's widgets placed on this device's home screen."
   },
-  "widgetConfigureUnknownBody": "Only Vikunja widgets on this device's home screen can be set up. Open the widget's settings on the home screen instead.",
+  "widgetConfigureUnknownBody": "Only ADHdo widgets on this device's home screen can be set up. Open the widget's settings on the home screen instead.",
   "@widgetConfigureUnknownBody": {
     "description": "Body below widgetConfigureUnknownTitle."
   },
@@ -10901,7 +10900,7 @@
   "@notificationsFollowedTasksNote": {
     "description": "Account tab, first line of the Notifications section, for an account on Vikunja 2.8.0 or later: which tasks the Reminders and Due dates switches notify about. That server reminds only the people who follow a task, and the device does the same. Not shown for guests through a shared link."
   },
-  "privacyAppLockNeedsScreenLock": "“Lock Vikunja” needs a screen lock on this device. Set one up in the system settings, then come back here.",
+  "privacyAppLockNeedsScreenLock": "“Lock ADHdo” needs a screen lock on this device. Set one up in the system settings, then come back here.",
   "@privacyAppLockNeedsScreenLock": {
     "description": "Privacy page, a note under the disabled app lock switch (privacyAppLockSwitch) while the device has no screen lock or biometrics; the switch works once one is set up and the user returns to the app. On Android it has the button privacyOpenSecuritySettings."
   },

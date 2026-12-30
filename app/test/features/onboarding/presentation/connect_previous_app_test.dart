@@ -257,7 +257,7 @@ void main() {
     expect(
       tester
           .widget<TextButton>(
-            find.widgetWithText(TextButton, en.connectTryDemo),
+            find.widgetWithText(TextButton, en.guestOpenSharedLink),
           )
           .onPressed,
       isNull,

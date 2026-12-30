@@ -7,7 +7,7 @@ import Foundation
 /// in the shared container is killed (0xdead10cc), so every write is a
 /// rename of a finished temp file.
 enum AppGroupStore {
-  static let groupIdentifier = "group.io.vikunja.app"
+  static let groupIdentifier = "group.com.oniimediaworks.adhdo"
 
   static let catalogsDirectory = "catalogs"
   static let snapshotsDirectory = "snapshots"

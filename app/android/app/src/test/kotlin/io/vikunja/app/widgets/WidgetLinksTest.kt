@@ -56,7 +56,7 @@ class WidgetLinksTest {
     }
 
     private companion object {
-        const val LINK = "vikunja-io.vikunja.app://widget"
+        const val LINK = "vikunja-com.oniimediaworks.adhdo://widget"
         const val KEY = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
     }
 }

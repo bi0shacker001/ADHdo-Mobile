@@ -10,7 +10,7 @@ struct QuickAddWidget: Widget {
       QuickAddView(entry: entry)
     }
     .configurationDisplayName("New task")
-    .description("Opens a new task in Vikunja.")
+    .description("Opens a new task in ADHdo.")
     .supportedFamilies([.systemSmall, .accessoryCircular])
   }
 }

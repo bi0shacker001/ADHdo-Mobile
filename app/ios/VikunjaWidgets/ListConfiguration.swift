@@ -271,7 +271,7 @@ struct TasksWidgetIntent: WidgetConfigurationIntent {
 
 struct QuickAddWidgetIntent: WidgetConfigurationIntent {
   static let title: LocalizedStringResource = "New task"
-  static let description = IntentDescription("Opens a new task in Vikunja.")
+  static let description = IntentDescription("Opens a new task in ADHdo.")
 
   @Parameter(title: "Account") var account: AccountEntity
   @Parameter(title: "Project", optionsProvider: WritableProjectOptions()) var project:

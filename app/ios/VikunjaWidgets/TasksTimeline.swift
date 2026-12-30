@@ -95,11 +95,11 @@ struct TasksTimeline {
     switch resolution {
     case .noAccount:
       self.init(
-        message: String(localized: "Open Vikunja to load your tasks"), link: WidgetLinks.open(),
+        message: String(localized: "Open ADHdo to load your tasks"), link: WidgetLinks.open(),
         now: now)
     case .locked:
       self.init(
-        message: String(localized: "Open Vikunja to load your tasks"), link: WidgetLinks.open(),
+        message: String(localized: "Open ADHdo to load your tasks"), link: WidgetLinks.open(),
         now: now, reloadAfter: AppGroupStore.lockedReload)
     case .accountRemoved:
       self.init(
@@ -114,7 +114,7 @@ struct TasksTimeline {
         self.init(snapshot: snapshot, selection: selection, now: now)
       } else {
         self.init(
-          message: String(localized: "Open Vikunja to load this list"), link: selection.openLink,
+          message: String(localized: "Open ADHdo to load this list"), link: selection.openLink,
           now: now)
       }
     }

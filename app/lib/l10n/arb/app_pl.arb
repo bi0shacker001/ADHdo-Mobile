@@ -1,5 +1,5 @@
 {
-  "appTitle": "Vikunja",
+  "appTitle": "ADHdo",
   "@appTitle": {
     "description": "Name of the app, shown in the task switcher and on the connect screen. A brand name: do not translate."
   },
@@ -22,7 +22,6 @@
       }
     }
   },
-  "connectTryDemo": "Wypróbuj wersję demonstracyjną",
   "failureInvalidAddressTitle": "To nie wygląda na adres serwera",
   "@failureInvalidAddressTitle": {
     "description": "Title of the connect failure when the typed text is not a web address the app can open."

@@ -7,7 +7,7 @@ import 'package:workmanager/workmanager.dart';
 /// `BGTaskSchedulerPermittedIdentifiers` in `ios/Runner/Info.plist` and the
 /// identifier `AppDelegate.swift` registers.
 abstract final class BackgroundTasks {
-  static const sync = 'io.vikunja.app.sync';
+  static const sync = 'com.oniimediaworks.adhdo.sync';
   static const drain = 'io.vikunja.app.drain';
 }
 

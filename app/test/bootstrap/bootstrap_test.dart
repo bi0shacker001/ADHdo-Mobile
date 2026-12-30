@@ -384,10 +384,10 @@ void main() {
     );
     final connect = find.byType(ConnectServerScreen);
 
-    bool demoEnabled(WidgetTester tester) =>
+    bool sharedLinkEnabled(WidgetTester tester) =>
         tester
             .widget<TextButton>(
-              find.widgetWithText(TextButton, en.connectTryDemo),
+              find.widgetWithText(TextButton, en.guestOpenSharedLink),
             )
             .onPressed !=
         null;
@@ -479,13 +479,13 @@ void main() {
 
       expect(connect, findsOneWidget);
       expect(keepingLine, findsOneWidget);
-      expect(demoEnabled(tester), isFalse);
+      expect(sharedLinkEnabled(tester), isFalse);
       expect(auth.tokenGateway.refreshedTokens, ['previous-refresh-token']);
 
       refresh.completeError(const NetworkFailure(NetworkProblem.unreachable));
       await pumpFrames(tester, 10);
       expect(keepingLine, findsNothing);
-      expect(demoEnabled(tester), isTrue);
+      expect(sharedLinkEnabled(tester), isTrue);
       await unmount(tester, container);
     });
 
@@ -498,14 +498,14 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
       await pumpFrames(tester, 10);
       expect(connect, findsOneWidget);
-      expect(demoEnabled(tester), isTrue);
+      expect(sharedLinkEnabled(tester), isTrue);
 
       markerRead.complete();
       await pumpFrames(tester, 10);
 
       expect(auth.tokenGateway.refreshedTokens, isEmpty);
       expect(keepingLine, findsNothing);
-      expect(demoEnabled(tester), isTrue);
+      expect(sharedLinkEnabled(tester), isTrue);
       expect(
         container.read(previousAppProvider).value?.session,
         isA<PreviousAppSessionUntried>(),

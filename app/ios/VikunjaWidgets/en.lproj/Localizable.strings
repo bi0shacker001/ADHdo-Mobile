@@ -1,7 +1,7 @@
 "Tasks" = "Tasks";
 "Open tasks of a list. Check one off to mark it as done." = "Open tasks of a list. Check one off to mark it as done.";
 "New task" = "New task";
-"Opens a new task in Vikunja." = "Opens a new task in Vikunja.";
+"Opens a new task in ADHdo." = "Opens a new task in ADHdo.";
 "Choose a list" = "Choose a list";
 "Shows the open tasks of a list." = "Shows the open tasks of a list.";
 "Account" = "Account";
@@ -25,8 +25,8 @@
 "Account removed" = "Account removed";
 "Not available" = "Not available";
 "in %@" = "in %@";
-"Open Vikunja to load your tasks" = "Open Vikunja to load your tasks";
-"Open Vikunja to load this list" = "Open Vikunja to load this list";
+"Open ADHdo to load your tasks" = "Open ADHdo to load your tasks";
+"Open ADHdo to load this list" = "Open ADHdo to load this list";
 "Edit the widget to choose another account." = "Edit the widget to choose another account.";
 "Edit the widget to choose a project." = "Edit the widget to choose a project.";
 "Edit the widget to choose a label." = "Edit the widget to choose a label.";

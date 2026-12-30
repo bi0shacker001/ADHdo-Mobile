@@ -147,10 +147,10 @@ void main() {
     test('redacts the OAuth callback URL', () {
       expect(
         redactSecrets(
-          'vikunja-io.vikunja.app://oauth/callback'
+          'vikunja-com.oniimediaworks.adhdo://oauth/callback'
           '?code=Zm9vYmFy&state=c3RhdGU',
         ),
-        'vikunja-io.vikunja.app://oauth/callback'
+        'vikunja-com.oniimediaworks.adhdo://oauth/callback'
         '?code=[redacted]&state=[redacted]',
       );
     });
@@ -303,9 +303,9 @@ void main() {
     test('redacts the widget-link key and a payload key', () {
       expect(
         redactSecrets(
-          'vikunja-io.vikunja.app://widget/open?account=a1&k=c2hvcnQ',
+          'vikunja-com.oniimediaworks.adhdo://widget/open?account=a1&k=c2hvcnQ',
         ),
-        'vikunja-io.vikunja.app://widget/open?account=a1&k=[redacted]',
+        'vikunja-com.oniimediaworks.adhdo://widget/open?account=a1&k=[redacted]',
       );
       expect(
         redactSecrets('{"account":"a1","task":3,"k":"c2hvcnQ"}'),

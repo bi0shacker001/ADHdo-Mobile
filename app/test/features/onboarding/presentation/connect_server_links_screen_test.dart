@@ -706,26 +706,6 @@ void main() {
     });
   });
 
-  testWidgets('trying the demo while a link waits for its server never '
-      'sends the link there', (tester) async {
-    connector.handler = (input) async => input == base
-        ? throw NotAVikunjaServer(Uri.parse(base), statusCode: 200)
-        : fullServer270(root: 'https://try.vikunja.io', demoMode: true);
-    auth.linkShareGateway.serve(token);
-    await pump(tester);
-    await submit(tester, shareLink());
-    await tester.pumpAndSettle();
-    expect(find.text(en.guestServerNeededTitle), findsOneWidget);
-
-    await tester.ensureVisible(find.text(en.connectTryDemo));
-    await tester.tap(find.text(en.connectTryDemo));
-    await tester.pumpAndSettle();
-
-    expect(connector.inputs, [base, publicDemoAddress]);
-    expect(auth.linkShareGateway.authentications, isEmpty);
-    expect(find.byType(ServerOverviewScreen), findsOneWidget);
-  });
-
   group('"Open a shared link"', () {
     void useClipboard(WidgetTester tester, String? text) {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(

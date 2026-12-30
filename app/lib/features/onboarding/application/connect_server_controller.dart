@@ -19,8 +19,6 @@ export 'package:vikunja_mobile/features/onboarding/application/connect_server_st
 
 part 'connect_server_controller.g.dart';
 
-const publicDemoAddress = 'https://try.vikunja.io';
-
 final _log = Logger('ConnectServer');
 
 const _inviteInvalid = 2005;

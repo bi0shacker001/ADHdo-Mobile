@@ -28,6 +28,6 @@ class TaskLinkActivity : Activity() {
     }
 
     private companion object {
-        const val SCHEME = "vikunja-io.vikunja.app"
+        const val SCHEME = "vikunja-com.oniimediaworks.adhdo"
     }
 }

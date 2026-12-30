@@ -1,5 +1,5 @@
-"NSCameraUsageDescription" = "Vikunja nutzt die Kamera für Fotos, die du an Aufgaben anhängst oder als Avatar verwendest.";
-"NSFaceIDUsageDescription" = "Vikunja nutzt Face ID, um die App zu entsperren, wenn die App-Sperre an ist.";
+"NSCameraUsageDescription" = "ADHdo nutzt die Kamera für Fotos, die du an Aufgaben anhängst oder als Avatar verwendest.";
+"NSFaceIDUsageDescription" = "ADHdo nutzt Face ID, um die App zu entsperren, wenn die App-Sperre an ist.";
 "NSLocalNetworkUsageDescription" = "Die App verbindet sich mit dem Vikunja-Server, den du eingibst. Er kann in deinem lokalen Netzwerk laufen.";
-"NSPhotoLibraryAddUsageDescription" = "Vikunja speichert Anhänge, die du auswählst, in deinen Fotos.";
-"NSPhotoLibraryUsageDescription" = "Vikunja lässt dich Fotos auswählen, die du an Aufgaben anhängst oder als Avatar verwendest.";
+"NSPhotoLibraryAddUsageDescription" = "ADHdo speichert Anhänge, die du auswählst, in deinen Fotos.";
+"NSPhotoLibraryUsageDescription" = "ADHdo lässt dich Fotos auswählen, die du an Aufgaben anhängst oder als Avatar verwendest.";

@@ -118,11 +118,11 @@ void main() {
 
       expect(describe(prefixed, ScheduledNotificationKind.reminder, work), (
         title: 'Task reminder',
-        body: 'Open Vikunja to see it',
+        body: 'Open ADHdo to see it',
       ));
       expect(describe(prefixed, ScheduledNotificationKind.dueDate, null), (
         title: 'Task due',
-        body: 'Open Vikunja to see it',
+        body: 'Open ADHdo to see it',
       ));
     });
 

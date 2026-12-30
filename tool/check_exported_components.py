@@ -54,7 +54,8 @@ NETWORK_CONFIG = os.path.join(ROOT, 'app/android/app/src/main/res/xml/network_se
 SENTRY_DOMAIN = 'sentry.io'
 
 APP = 'io.vikunja.app'
-SCHEME = 'vikunja-io.vikunja.app'
+APPLICATION_ID = 'com.oniimediaworks.adhdo'
+SCHEME = 'vikunja-com.oniimediaworks.adhdo'
 VIEW = 'android.intent.action.VIEW'
 DEFAULT = 'android.intent.category.DEFAULT'
 BROWSABLE = 'android.intent.category.BROWSABLE'
@@ -127,7 +128,7 @@ PERMISSIONS = {
     ('uses-permission', 'android.permission.WAKE_LOCK', None),
     ('uses-permission', 'android.permission.USE_FINGERPRINT', None),
     ('uses-permission', 'android.permission.VIBRATE', None),
-    ('uses-permission', f'{APP}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION', None),
+    ('uses-permission', f'{APPLICATION_ID}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION', None),
 }
 # The names of the uses-feature elements whose android:required is not "false".
 FEATURES = set()

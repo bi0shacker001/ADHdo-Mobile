@@ -13,7 +13,7 @@ final class WidgetTimelineTests: XCTestCase {
   private var midnight: Date { now.addingTimeInterval(6 * 3600) }
   private let selection = ListSelection(
     accountId: "a", key: "a.overdue", kind: .overdue,
-    openLink: URL(string: "vikunja-io.vikunja.app://widget/list?account=a&kind=overdue"))
+    openLink: URL(string: "vikunja-com.oniimediaworks.adhdo://widget/list?account=a&kind=overdue"))
 
   override func setUpWithError() throws {
     container = FileManager.default.temporaryDirectory
@@ -173,7 +173,7 @@ final class WidgetTimelineTests: XCTestCase {
     guard case .message(_, let text, let link) = entries[0].content else {
       return XCTFail("Expected a message, got \(entries[0].content)")
     }
-    XCTAssertEqual(text, "Open Vikunja to load this list")
+    XCTAssertEqual(text, "Open ADHdo to load this list")
     XCTAssertEqual(link, selection.openLink)
   }
 
@@ -261,7 +261,7 @@ final class WidgetTimelineTests: XCTestCase {
     XCTAssertEqual(chosen.key, "a.upcoming_14")
     XCTAssertEqual(
       chosen.openLink?.absoluteString,
-      "vikunja-io.vikunja.app://widget/list?account=a&days=14&k=KEY&kind=upcoming")
+      "vikunja-com.oniimediaworks.adhdo://widget/list?account=a&days=14&k=KEY&kind=upcoming")
   }
 
   func testAProjectOfAnotherAccountOrARemovedAccountIsNotShown() throws {
@@ -296,7 +296,7 @@ final class WidgetTimelineTests: XCTestCase {
     let beforeTheAppRan = provider.entry(for: quickAdd)
     XCTAssertTrue(beforeTheAppRan.canAdd)
     XCTAssertEqual(
-      beforeTheAppRan.link?.absoluteString, "vikunja-io.vikunja.app://widget/new-task")
+      beforeTheAppRan.link?.absoluteString, "vikunja-com.oniimediaworks.adhdo://widget/new-task")
 
     try writeCatalog("b", name: "Bob")
     try writeHost(activeAccountId: "b", linkKey: nil)
@@ -308,7 +308,7 @@ final class WidgetTimelineTests: XCTestCase {
     XCTAssertFalse(removed.canAdd)
     XCTAssertEqual(removed.title, "New task")
     XCTAssertEqual(removed.detail, "Account removed")
-    XCTAssertEqual(removed.link?.absoluteString, "vikunja-io.vikunja.app://widget/open")
+    XCTAssertEqual(removed.link?.absoluteString, "vikunja-com.oniimediaworks.adhdo://widget/open")
   }
 
   // MARK: Before the first unlock
@@ -351,8 +351,8 @@ final class WidgetTimelineTests: XCTestCase {
       return XCTFail("Expected a message, got \(timeline.entries[0].content)")
     }
     XCTAssertNil(title)
-    XCTAssertEqual(text, "Open Vikunja to load your tasks")
-    XCTAssertEqual(link?.absoluteString, "vikunja-io.vikunja.app://widget/open")
+    XCTAssertEqual(text, "Open ADHdo to load your tasks")
+    XCTAssertEqual(link?.absoluteString, "vikunja-com.oniimediaworks.adhdo://widget/open")
     XCTAssertEqual(timeline.reloadDate, now.addingTimeInterval(900))
   }
 
@@ -363,12 +363,12 @@ final class WidgetTimelineTests: XCTestCase {
 
     XCTAssertEqual(
       provider.entry(for: quickAdd, locked: true).link?.absoluteString,
-      "vikunja-io.vikunja.app://widget/open")
+      "vikunja-com.oniimediaworks.adhdo://widget/open")
 
     quickAdd.account = .active
     XCTAssertEqual(
       provider.entry(for: quickAdd, locked: true).link?.absoluteString,
-      "vikunja-io.vikunja.app://widget/new-task")
+      "vikunja-com.oniimediaworks.adhdo://widget/new-task")
   }
 
   // MARK: Links
@@ -384,22 +384,22 @@ final class WidgetTimelineTests: XCTestCase {
     XCTAssertEqual(content.accountId, "a")
     XCTAssertEqual(
       content.rows[0].link?.absoluteString,
-      "vikunja-io.vikunja.app://widget/task/1?account=a&k=KEY")
+      "vikunja-com.oniimediaworks.adhdo://widget/task/1?account=a&k=KEY")
     XCTAssertEqual(
       content.rows[1].link?.absoluteString,
-      "vikunja-io.vikunja.app://widget/task/2?account=a&k=APPKEY")
+      "vikunja-com.oniimediaworks.adhdo://widget/task/2?account=a&k=APPKEY")
     XCTAssertEqual(
       WidgetLinks.open(accountId: "a")?.absoluteString,
-      "vikunja-io.vikunja.app://widget/open?account=a&k=KEY")
+      "vikunja-com.oniimediaworks.adhdo://widget/open?account=a&k=KEY")
     XCTAssertEqual(
       WidgetLinks.newTask(accountId: "a", projectId: 5)?.absoluteString,
-      "vikunja-io.vikunja.app://widget/new-task?account=a&k=KEY&project=5")
+      "vikunja-com.oniimediaworks.adhdo://widget/new-task?account=a&k=KEY&project=5")
   }
 
   func testWithoutTheKeyALinkCarriesNone() throws {
     XCTAssertEqual(
       WidgetLinks.task(7, accountId: "a")?.absoluteString,
-      "vikunja-io.vikunja.app://widget/task/7?account=a")
+      "vikunja-com.oniimediaworks.adhdo://widget/task/7?account=a")
   }
 
   // MARK: Request markers
@@ -503,7 +503,7 @@ final class WidgetTimelineTests: XCTestCase {
       "labelAbsolute": "Task \(id)\nDue Oct 26, 15:00",
       "labelAbsoluteOverdue": "Task \(id)\nOverdue, due Oct 26, 15:00",
       "doneLabel": "Mark “Task \(id)” as done",
-      "link": "vikunja-io.vikunja.app://widget/task/\(id)?account=a&k=APPKEY",
+      "link": "vikunja-com.oniimediaworks.adhdo://widget/task/\(id)?account=a&k=APPKEY",
     ]
     if let dueAt { row["dueAt"] = milliseconds(dueAt) }
     if let showsFrom { row["showsFrom"] = milliseconds(showsFrom) }

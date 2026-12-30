@@ -230,7 +230,7 @@ void main() {
       expect(afternoon.doneLabel, 'Mark “This afternoon” as done');
       expect(
         afternoon.link,
-        'vikunja-io.vikunja.app://widget/task/2?account=$accountId',
+        'vikunja-com.oniimediaworks.adhdo://widget/task/2?account=$accountId',
       );
       expect(today.total, 2);
       expect(today.moreLabel, isNull);
@@ -239,16 +239,16 @@ void main() {
       expect(today.validUntil, DateTime(2026, 10, 27));
       expect(
         today.link,
-        'vikunja-io.vikunja.app://widget/list?account=$accountId'
+        'vikunja-com.oniimediaworks.adhdo://widget/list?account=$accountId'
         '&kind=today',
       );
       expect(
         today.newTaskLink,
-        'vikunja-io.vikunja.app://widget/new-task?account=$accountId',
+        'vikunja-com.oniimediaworks.adhdo://widget/new-task?account=$accountId',
       );
       expect(today.message, isNull);
       expect(today.empty?.title, 'All done');
-      expect(today.staleNotice, 'Open Vikunja to update');
+      expect(today.staleNotice, 'Open ADHdo to update');
     });
 
     test('moves to the next day at local midnight', () async {
@@ -519,8 +519,8 @@ void main() {
       expect(
         [for (final text in overdue.counts) (text.count, text.empty)],
         [
-          (1, const WidgetText('1 task', body: 'Open Vikunja to see it')),
-          (2, const WidgetText('2 tasks', body: 'Open Vikunja to see them')),
+          (1, const WidgetText('1 task', body: 'Open ADHdo to see it')),
+          (2, const WidgetText('2 tasks', body: 'Open ADHdo to see them')),
         ],
       );
     });
@@ -606,7 +606,7 @@ void main() {
       expect(inbox.rows.every((row) => row.projectTitle == null), isTrue);
       expect(
         inbox.newTaskLink,
-        'vikunja-io.vikunja.app://widget/new-task?account='
+        'vikunja-com.oniimediaworks.adhdo://widget/new-task?account='
         '$accountId&project=1',
       );
     });
@@ -657,7 +657,7 @@ void main() {
       expect(shared.rows.single.canDone, isFalse);
       expect(
         shared.newTaskLink,
-        'vikunja-io.vikunja.app://widget/new-task?account=$accountId',
+        'vikunja-com.oniimediaworks.adhdo://widget/new-task?account=$accountId',
       );
     });
 
@@ -677,7 +677,7 @@ void main() {
       expect(gone.message?.body, 'Choose another list for this widget.');
       expect(
         gone.messageLink,
-        'vikunja-io.vikunja.app://widget/open?account=$accountId',
+        'vikunja-com.oniimediaworks.adhdo://widget/open?account=$accountId',
       );
     });
   });
@@ -742,7 +742,7 @@ void main() {
       expect(titles(filter), ['This afternoon']);
       expect(
         filter.link,
-        'vikunja-io.vikunja.app://widget/list?account=$accountId'
+        'vikunja-com.oniimediaworks.adhdo://widget/list?account=$accountId'
         '&kind=savedFilter&id=1',
       );
     });
@@ -868,7 +868,7 @@ void main() {
       // renderers wrap over more lines.
       expect(
         today.empty,
-        const WidgetText('2 tasks', body: 'Open Vikunja to see them'),
+        const WidgetText('2 tasks', body: 'Open ADHdo to see them'),
       );
       expect(today.changesAt, isEmpty);
       expect(today.link, isNotNull);
@@ -879,7 +879,7 @@ void main() {
       expect(inbox.moreLabel, isNull);
       expect(
         inbox.empty,
-        const WidgetText('44 tasks', body: 'Open Vikunja to see them'),
+        const WidgetText('44 tasks', body: 'Open ADHdo to see them'),
       );
       for (final snapshot in snapshots.values) {
         expect(snapshot.encode(), isNot(contains('This afternoon')));
@@ -909,7 +909,7 @@ void main() {
       expect(overdue.total, 1);
       expect(
         overdue.empty,
-        const WidgetText('1 task', body: 'Open Vikunja to see it'),
+        const WidgetText('1 task', body: 'Open ADHdo to see it'),
       );
     });
 
@@ -963,7 +963,7 @@ void main() {
     expect(user.message?.action, 'Sign in again');
     expect(
       user.messageLink,
-      'vikunja-io.vikunja.app://widget/account?account=$accountId',
+      'vikunja-com.oniimediaworks.adhdo://widget/account?account=$accountId',
     );
     expect(user.subtitle, 'Alice · vikunja.example.com');
     expect(guest.state, WidgetSnapshotState.guestEnded);
@@ -1227,7 +1227,7 @@ void main() {
       expect(quickAdd.rows, isEmpty);
       expect(
         quickAdd.newTaskLink,
-        'vikunja-io.vikunja.app://widget/new-task?account=$accountId',
+        'vikunja-com.oniimediaworks.adhdo://widget/new-task?account=$accountId',
       );
       expect(quickAdd.empty, isNull);
     });

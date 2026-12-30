@@ -6,7 +6,7 @@ import 'package:vikunja_mobile/core/links/deep_link_providers.dart';
 import 'package:vikunja_mobile/core/links/deep_link_relay.dart';
 
 void main() {
-  const scheme = 'vikunja-io.vikunja.app';
+  const scheme = 'vikunja-com.oniimediaworks.adhdo';
   final taskLink = Uri.parse('$scheme://task/12');
   final identifierLink = Uri.parse('$scheme://task/PROJ-12?account=abc');
   final oauthCallback = Uri.parse('$scheme://oauth/callback?code=x&state=y');

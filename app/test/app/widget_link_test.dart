@@ -729,7 +729,7 @@ void main() {
   });
 }
 
-const String _scheme = 'vikunja-io.vikunja.app';
+const String _scheme = 'vikunja-com.oniimediaworks.adhdo';
 
 /// The install's widget-link key in these tests (32 bytes 0…31).
 const String _linkKey = 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8';

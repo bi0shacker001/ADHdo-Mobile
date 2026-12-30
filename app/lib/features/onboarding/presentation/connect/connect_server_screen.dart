@@ -262,18 +262,13 @@ class _ConnectServerScreenState extends ConsumerState<ConnectServerScreen> {
   }
 
   /// The address field, Continue and the known servers also answer
-  /// "Which server is it?" for a shared link; the demo never does.
+  /// "Which server is it?" for a shared link.
   void _submit({bool forPendingShare = true}) {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     FocusManager.instance.primaryFocus?.unfocus();
     unawaited(
       _controller.connect(_address.text, forPendingShare: forPendingShare),
     );
-  }
-
-  void _tryDemo() {
-    _address.text = publicDemoAddress;
-    _submit(forPendingShare: false);
   }
 
   void _useKnownServer(Uri server) {
@@ -682,10 +677,6 @@ class _ConnectServerScreenState extends ConsumerState<ConnectServerScreen> {
                               .cancelKeepingSession,
                         ),
                       const SizedBox(height: 8),
-                      TextButton(
-                        onPressed: busy ? null : _tryDemo,
-                        child: Text(l10n.connectTryDemo),
-                      ),
                       TextButton.icon(
                         onPressed: busy
                             ? null

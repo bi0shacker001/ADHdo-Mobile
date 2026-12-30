@@ -1,7 +1,7 @@
 "Tasks" = "Aufgaben";
 "Open tasks of a list. Check one off to mark it as done." = "Offene Aufgaben einer Liste. Hake eine ab, um sie als erledigt zu markieren.";
 "New task" = "Neue Aufgabe";
-"Opens a new task in Vikunja." = "Öffnet eine neue Aufgabe in Vikunja.";
+"Opens a new task in ADHdo." = "Öffnet eine neue Aufgabe in ADHdo.";
 "Choose a list" = "Liste auswählen";
 "Shows the open tasks of a list." = "Zeigt die offenen Aufgaben einer Liste.";
 "Account" = "Account";
@@ -25,8 +25,8 @@
 "Account removed" = "Account entfernt";
 "Not available" = "Nicht verfügbar";
 "in %@" = "in %@";
-"Open Vikunja to load your tasks" = "Öffne Vikunja, um deine Aufgaben zu laden";
-"Open Vikunja to load this list" = "Öffne Vikunja, um diese Liste zu laden";
+"Open ADHdo to load your tasks" = "Öffne ADHdo, um deine Aufgaben zu laden";
+"Open ADHdo to load this list" = "Öffne ADHdo, um diese Liste zu laden";
 "Edit the widget to choose another account." = "Bearbeite das Widget, um einen anderen Account zu wählen.";
 "Edit the widget to choose a project." = "Bearbeite das Widget, um ein Projekt zu wählen.";
 "Edit the widget to choose a label." = "Bearbeite das Widget, um ein Label zu wählen.";

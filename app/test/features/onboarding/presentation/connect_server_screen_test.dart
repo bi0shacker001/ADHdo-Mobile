@@ -152,7 +152,7 @@ void main() {
     expect(
       tester
           .widget<TextButton>(
-            find.widgetWithText(TextButton, en.connectTryDemo),
+            find.widgetWithText(TextButton, en.guestOpenSharedLink),
           )
           .onPressed,
       isNull,
@@ -174,11 +174,7 @@ void main() {
   });
 
   group('a double tap does not cancel', () {
-    final demoButton = find.widgetWithText(TextButton, en.connectTryDemo);
-    for (final (name, button) in [
-      ('Continue', _continueButton),
-      ('the demo button', demoButton),
-    ]) {
+    for (final (name, button) in [('Continue', _continueButton)]) {
       // 400x1000 is tall enough that the centred content shifts when
       // connecting starts.
       for (final surface in [const Size(360, 640), const Size(400, 1000)]) {
@@ -398,21 +394,6 @@ void main() {
 
     expect(find.byType(ServerOverviewScreen), findsOneWidget);
     expect(containerOf(tester).read(currentServerProvider), same(connection));
-  });
-
-  testWidgets('the demo button fills in the public demo and connects', (
-    tester,
-  ) async {
-    connector.handler = (_) async =>
-        fullServer270(root: 'https://try.vikunja.io', demoMode: true);
-    await pumpVikunjaApp(tester, connector: connector);
-
-    await tester.tap(find.text(en.connectTryDemo));
-    await tester.pumpAndSettle();
-
-    expect(connector.inputs, ['https://try.vikunja.io']);
-    expect(find.byType(ServerOverviewScreen), findsOneWidget);
-    expect(find.text(en.overviewDemoBadge), findsOneWidget);
   });
 
   group('plain http server', () {

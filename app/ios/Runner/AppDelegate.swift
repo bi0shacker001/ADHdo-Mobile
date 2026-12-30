@@ -8,7 +8,7 @@ import workmanager_apple
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   /// Must equal `BackgroundTasks.sync` in Dart and the entry of
   /// `BGTaskSchedulerPermittedIdentifiers` in Info.plist.
-  static let backgroundSyncTask = "io.vikunja.app.sync"
+  static let backgroundSyncTask = "com.oniimediaworks.adhdo.sync"
 
   private let notificationResponses = NotificationResponses()
   private lazy var launchNotificationPlugin = LaunchNotificationPlugin()

@@ -264,7 +264,7 @@ class GitHubWorkflowsTest(unittest.TestCase):
     def test_triggers(self):
         ci = triggers(self.ci)
         self.assertEqual(set(ci), {'push', 'pull_request', 'schedule', 'workflow_dispatch', 'workflow_call'})
-        self.assertEqual(ci['push'], {'branches': ['main']})
+        self.assertEqual(ci['push'], {'branches': ['develop']})
         self.assertEqual(ci['schedule'], [{'cron': '23 5 * * 1'}])
         for event in ('pull_request', 'workflow_dispatch', 'workflow_call'):
             with self.subTest(event):

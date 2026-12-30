@@ -283,7 +283,7 @@ void main() {
 
       for (final activity in gateway.activities) {
         expect(activity.title, 'New activity');
-        expect(activity.body, 'Open Vikunja to see it');
+        expect(activity.body, 'Open ADHdo to see it');
         expect(activity.subtitle, isNull);
         expect(activity.privacy, const NotificationPrivacy());
       }
@@ -585,7 +585,7 @@ void main() {
 
       expect(generic(comment, en), (
         title: 'New activity',
-        body: 'Open Vikunja to see it',
+        body: 'Open ADHdo to see it',
       ));
       expect(generic(sampleNotification(id: 2, name: 'task.mentioned'), de), (
         title: 'Neue Aktivität',

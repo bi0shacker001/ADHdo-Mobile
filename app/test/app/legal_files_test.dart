@@ -28,7 +28,7 @@ SOFTWARE.
 const _nameAndLogo =
     'The name "Vikunja" and the Vikunja logo belong to the Vikunja project '
     "and are not licensed under the MIT License. The original upstream app's "
-    "icons derive from "
+    'icons derive from '
     "logo.svg of go-vikunja/vikunja and are used with the project's "
     'permission. A fork that distributes its own build uses its own name and '
     'logo.';

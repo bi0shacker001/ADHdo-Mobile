@@ -233,7 +233,7 @@ void main() {
               queryParameters: {
                 'code': 'untrusted',
                 'state': url.queryParameters['state'],
-                if (issuer != null) 'iss': issuer,
+                'iss': ?issuer,
               },
             );
         await expectLater(

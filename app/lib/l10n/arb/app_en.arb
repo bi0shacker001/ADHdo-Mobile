@@ -11038,7 +11038,7 @@
   "@taskPlanEmpty": {
     "description": "In the focus plan when the server's answer selects no task and the day is not complete."
   },
-  "taskPlanDayComplete": "Today’s effort budget reached",
+  "taskPlanDayComplete": "Today's effort budget reached",
   "@taskPlanDayComplete": {
     "description": "In the focus plan when what was done today reaches today's budget."
   },

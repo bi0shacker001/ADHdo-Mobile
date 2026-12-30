@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderFamily;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:vikunja_api/vikunja_api.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
@@ -8,34 +9,34 @@ import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/time/clock_tick_provider.dart';
 
-/// The authorized, typed read port of [accountId]'s task plan. It is rebuilt
+/// The authorized, typed read port of `accountId`'s task plan. It is rebuilt
 /// only where the connection's root or plan support changes.
-final taskPlanPortProvider = Provider.autoDispose.family<TaskPlanPort, String>((
-  ref,
-  accountId,
-) {
-  ref.watch(
-    accountsProvider.select(
-      (accounts) => switch (accounts.value?.find(accountId)?.connection) {
-        final connection? =>
-          '${connection.rootUri}|${connection.supportsTaskPlan}',
-        null => null,
-      },
-    ),
-  );
-  final connection = ref
-      .read(accountsProvider)
-      .value
-      ?.find(accountId)
-      ?.connection;
-  if (connection == null) {
-    throw StateError('Account $accountId is not registered');
-  }
-  return createTaskPlanPort(
-    dio: ref.watch(accountDioProvider(accountId)),
-    connection: connection,
-  );
-});
+final ProviderFamily<TaskPlanPort, String> taskPlanPortProvider =
+    Provider.autoDispose.family<TaskPlanPort, String>((ref, accountId) {
+      ref.watch(
+        accountsProvider.select(
+          (accounts) => switch (accounts.value?.find(accountId)) {
+            final entry? => (
+              entry.connection.rootUri,
+              entry.connection.supportsTaskPlan,
+              entry.account.isLinkShare,
+              entry.account.needsReauth,
+            ),
+            null => null,
+          },
+        ),
+      );
+      final entry = ref.read(accountsProvider).value?.find(accountId);
+      if (entry == null ||
+          entry.account.isLinkShare ||
+          entry.account.needsReauth) {
+        throw const NotFound();
+      }
+      return createTaskPlanPort(
+        dio: ref.watch(accountDioProvider(accountId)),
+        connection: entry.connection,
+      );
+    });
 
 /// What the focused plan entry shows for one account.
 sealed class TaskPlanView {
@@ -71,7 +72,7 @@ final class TaskPlanTimeZoneUnavailable extends TaskPlanView {
 /// user, an exact supported connection (`/api/v2` and `task_plan_version`
 /// 1) and an explicitly configured [TaskSupportProfile]. False leaves the
 /// regular Overview alone.
-final taskPlanGateProvider = Provider.autoDispose<bool>((ref) {
+final Provider<bool> taskPlanGateProvider = Provider.autoDispose<bool>((ref) {
   final accountId = ref.watch(activeAccountIdProvider);
   if (accountId == null || ref.watch(activeAccountIsGuestProvider)) {
     return false;
@@ -96,33 +97,44 @@ final taskPlanGateProvider = Provider.autoDispose<bool>((ref) {
 /// Null when [taskPlanGateProvider] is false. Otherwise the plan, read
 /// fresh whenever the account, the settings or the local day change; a
 /// failure stays an error, never an empty plan.
-final taskPlanProvider = FutureProvider.autoDispose<TaskPlanView?>((ref) async {
-  final accountId = ref.watch(activeAccountIdProvider);
-  if (accountId == null || !ref.watch(taskPlanGateProvider)) return null;
-  // The existing foreground minute clock also refreshes a plan after a
-  // task completes or time/timezone changes, like the web Home.
-  final now = ref.watch(clockTickProvider);
-  final port = ref.watch(taskPlanPortProvider(accountId));
-  final settingsFuture = ref.watch(userSettingsProvider.future);
-  final readZone = ref.watch(deviceTimeZoneReaderProvider);
-  final settings = await settingsFuture;
-  if (!ref.mounted) return null;
-  final profile = settings.taskSupport;
-  if (profile == null) return null;
+final FutureProvider<TaskPlanView?> taskPlanProvider =
+    FutureProvider.autoDispose<TaskPlanView?>(
+      (ref) async {
+        final accountId = ref.watch(activeAccountIdProvider);
+        if (accountId == null || !ref.watch(taskPlanGateProvider)) return null;
+        // The existing foreground minute clock also refreshes a plan after a
+        // task completes or time/timezone changes, like the web Home.
+        final now = ref.watch(clockTickProvider);
+        final port = ref.watch(taskPlanPortProvider(accountId));
+        final settingsFuture = ref.watch(userSettingsProvider.future);
+        final readZone = ref.watch(deviceTimeZoneReaderProvider);
+        final settings = await settingsFuture;
+        if (!ref.mounted) return null;
+        final profile = settings.taskSupport;
+        if (profile == null) return null;
 
-  final location = await readZone();
-  if (!ref.mounted) return null;
-  if (location == null) return TaskPlanTimeZoneUnavailable(accountId);
+        final location = await readZone();
+        if (!ref.mounted) return null;
+        if (location == null) return TaskPlanTimeZoneUnavailable(accountId);
 
-  // The budget's day is the planner's day: the calendar date in the zone
-  // that is sent, so the two never disagree.
-  final day = tz.TZDateTime.from(now, location);
-  final budget = effortBudgetFor(
-    day,
-    budgets: settings.effortBudgets,
-    today: settings.effortBudgetToday,
-  );
-  final plan = await port.read(budget: budget, timezone: location.name);
-  if (!ref.mounted) return null;
-  return TaskPlanReady(accountId, plan: plan, budget: budget, profile: profile);
-});
+        // The budget's day is the planner's day: the calendar date in the zone
+        // that is sent, so the two never disagree.
+        final day = tz.TZDateTime.from(now, location);
+        final budget = effortBudgetFor(
+          day,
+          budgets: settings.effortBudgets,
+          today: settings.effortBudgetToday,
+        );
+        final plan = await port.read(budget: budget, timezone: location.name);
+        if (!ref.mounted) return null;
+        return TaskPlanReady(
+          accountId,
+          plan: plan,
+          budget: budget,
+          profile: profile,
+        );
+      },
+      // The card offers Retry and the existing foreground clock refreshes it.
+      // Show the first failure, rather than hiding it behind backoff.
+      retry: (_, _) => null,
+    );

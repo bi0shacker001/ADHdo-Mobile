@@ -7,8 +7,8 @@ import 'package:vikunja_logic/vikunja_logic.dart' show TaskById;
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/features/overview/application/task_plan_provider.dart';
-import 'package:vikunja_mobile/features/tasks/presentation/open/task_opener.dart';
 import 'package:vikunja_mobile/features/sync/application/offline_state.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/open/task_opener.dart';
 
 /// The focused plan above the Overview's tasks: the tasks the server
 /// selected for today, in its order. Nothing at all (the regular Overview)
@@ -94,7 +94,11 @@ class _TaskPlanEntryState extends ConsumerState<TaskPlanEntry> {
               leading: const ExcludeSemantics(
                 child: Icon(Icons.center_focus_strong),
               ),
-              title: Semantics(header: true, child: Text(l10n.taskPlanTitle)),
+              title: Semantics(
+                header: true,
+                headingLevel: 2,
+                child: Text(l10n.taskPlanTitle),
+              ),
               subtitle: Text(l10n.taskPlanSubtitle),
               trailing: ExcludeSemantics(
                 child: Icon(expanded ? Icons.expand_less : Icons.expand_more),
@@ -145,7 +149,7 @@ class _TaskPlanEntryState extends ConsumerState<TaskPlanEntry> {
       case TaskPlanReady():
         break;
     }
-    final ready = view as TaskPlanReady;
+    final ready = view;
     final plan = ready.plan;
     if (ready.dayComplete) {
       return Padding(
@@ -155,6 +159,7 @@ class _TaskPlanEntryState extends ConsumerState<TaskPlanEntry> {
           children: [
             Semantics(
               header: true,
+              headingLevel: 3,
               child: Text(
                 l10n.taskPlanDayComplete,
                 style: Theme.of(context).textTheme.titleMedium,

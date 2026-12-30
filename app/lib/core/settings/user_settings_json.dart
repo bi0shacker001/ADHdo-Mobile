@@ -31,10 +31,11 @@ String encodeUserSettings(UserSettings settings) => jsonEncode({
   'default_due_time': ?settings.defaultDueTime?.wireName,
   'default_task_relation_type': settings.defaultTaskRelationType.wireName,
   'task_support': ?settings.taskSupport?.toWire(),
-  'effort_budgets': {
-    for (final MapEntry(:key, :value) in settings.effortBudgets.entries)
-      '$key': value,
-  },
+  if (settings.effortBudgets.isNotEmpty)
+    'effort_budgets': {
+      for (final MapEntry(:key, :value) in settings.effortBudgets.entries)
+        '$key': value,
+    },
   'effort_budget_today': ?settings.effortBudgetToday?.toWire(),
 });
 

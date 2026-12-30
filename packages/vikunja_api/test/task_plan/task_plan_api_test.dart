@@ -142,7 +142,7 @@ void main() {
     }
 
     test('a deadline is optional and a zero deadline means none', () async {
-      final plan = await read(
+      final parsed = await read(
         _plan(
           selected: [
             _item(deadline: '2026-06-01T10:00:00Z'),
@@ -150,7 +150,8 @@ void main() {
             _item(id: 3, deadline: '0001-01-01T00:00:00Z'),
           ],
         ),
-      ) as TaskPlan;
+      );
+      final plan = parsed! as TaskPlan;
       expect(plan.selected[0].deadline, DateTime.utc(2026, 6, 1, 10));
       expect(plan.selected[1].deadline, isNull);
       expect(plan.selected[2].deadline, isNull);
@@ -158,7 +159,7 @@ void main() {
 
     test('an empty plan is a plan only when every field is there', () async {
       final plan =
-          await read(_plan(selected: [], used: 0, doneToday: 4)) as TaskPlan;
+          (await read(_plan(selected: [], used: 0, doneToday: 4)))! as TaskPlan;
       expect(plan.selected, isEmpty);
       expect(plan.doneToday, 4);
     });
@@ -172,7 +173,7 @@ void main() {
           <String, Object?>{},
           {..._plan()}..remove('conflicts'),
           {..._plan(), 'unfit': null},
-          {..._plan(), 'selected': {}},
+          {..._plan(), 'selected': <String, Object?>{}},
           _plan(used: '2'),
           _plan(used: 2.5),
           _plan(doneToday: null),

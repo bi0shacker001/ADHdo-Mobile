@@ -12,8 +12,6 @@ import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/overview/application/task_plan_provider.dart';
 
-import '../../helpers/server_connections.dart';
-
 TaskPlanItem _item(int id) => TaskPlanItem(
   id: id,
   projectId: 1,
@@ -34,7 +32,7 @@ TaskPlan _plan(int id, {int done = 0}) => TaskPlan(
 );
 
 final class _Port implements TaskPlanPort {
-  _Port(this.answer);
+  new(this.answer);
 
   final Future<TaskPlan> Function(int budget, String timezone) answer;
   final calls = <(int, String)>[];
@@ -50,6 +48,7 @@ final class _ActiveId extends Notifier<String?> {
   @override
   String? build() => 'a';
 
+  // This harness deliberately exposes a command for switching accounts.
   // ignore: use_setters_to_change_properties
   void set(String? id) => state = id;
 }
@@ -123,7 +122,7 @@ void main() {
       final port = _Port((_, _) async => _plan(1));
       final c = container(ports: {'a': port});
 
-      final view = await read(c) as TaskPlanReady;
+      final view = (await read(c))! as TaskPlanReady;
 
       // Monday (1) in Berlin, though it is still Sunday (0) in UTC.
       expect(port.calls, [(5, 'Europe/Berlin')]);
@@ -139,7 +138,7 @@ void main() {
 
     await read(c);
 
-    expect(port.calls, [(7, 'UTC')]);
+    expect(port.calls, [(7, tz.UTC.name)]);
   });
 
   test(
@@ -178,7 +177,7 @@ void main() {
   test('day completion follows done_today and the budget asked for', () async {
     final c = container(ports: {'a': _Port((_, _) async => _plan(1, done: 5))});
 
-    final view = await read(c) as TaskPlanReady;
+    final view = (await read(c))! as TaskPlanReady;
 
     expect(view.dayComplete, isTrue);
   });
@@ -221,21 +220,20 @@ void main() {
       final slow = Completer<TaskPlan>();
       final a = _Port((_, _) => slow.future);
       final b = _Port((_, _) async => _plan(2));
-      final c = container(ports: {'a': a, 'b': b});
-
-      c.listen(taskPlanProvider, (_, _) {});
+      final c = container(ports: {'a': a, 'b': b})
+        ..listen(taskPlanProvider, (_, _) {});
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
       expect(a.calls, hasLength(1));
 
       c.read(_activeId.notifier).set('b');
-      final view = await c.read(taskPlanProvider.future) as TaskPlanReady;
+      final view = (await c.read(taskPlanProvider.future))! as TaskPlanReady;
       slow.complete(_plan(1));
       await Future<void>.delayed(Duration.zero);
 
       expect(view.accountId, 'b');
       expect(view.plan.selected.single.id, 2);
-      final now = c.read(taskPlanProvider).value as TaskPlanReady;
+      final now = c.read(taskPlanProvider).value! as TaskPlanReady;
       expect(now.accountId, 'b');
       expect(now.plan.selected.single.id, 2);
     },

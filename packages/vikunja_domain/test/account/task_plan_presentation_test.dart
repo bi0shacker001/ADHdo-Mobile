@@ -12,7 +12,8 @@ void main() {
   for (final raw in vectors) {
     final vector = raw as Map<String, dynamic>;
     test(
-      'web parity ${vector['day']} ${vector['presentation']} budget ${vector['budget']} done ${vector['done_today']}',
+      'web parity ${vector['day']} ${vector['presentation']} '
+      'budget ${vector['budget']} done ${vector['done_today']}',
       () {
         final day = DateTime.parse(vector['day'] as String);
         final settings = vector['settings'] as Map<String, dynamic>;

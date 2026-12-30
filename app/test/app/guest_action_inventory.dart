@@ -399,6 +399,10 @@ const guestActionInventory = <String, GuestActionEntry>{
     ),
     uses: {'unreadActivityCountProvider'},
   ),
+  'features/overview/application/task_plan_provider.dart taskPlanPortProvider': (
+    Gated('the typed task-plan port refuses guest accounts before reading'),
+    uses: {'accountDioProvider'},
+  ),
   'features/inbox/presentation/inbox_button.dart InboxButton.build': (
     Gated(
       'built only in the Overview header, which leaves the bell out for a '

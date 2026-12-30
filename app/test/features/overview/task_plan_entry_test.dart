@@ -30,10 +30,10 @@ TaskPlanItem _item(int id, String title, {int effort = 2}) => TaskPlanItem(
 );
 
 final class _Port implements TaskPlanPort {
-  _Port(this.answer);
+  new(this.answer);
 
   Future<TaskPlan> Function() answer;
-  var calls = 0;
+  int calls = 0;
 
   @override
   Future<TaskPlan> read({required int budget, required String timezone}) {
@@ -71,10 +71,11 @@ void main() {
     WidgetTester tester, {
     required _Port port,
     ServerConnection? connection,
-    TaskSupportProfile? profile = const TaskSupportProfile(),
+    TaskSupportProfile? profile = TaskSupportProfile.defaults,
     Future<tz.Location?> Function()? zone,
+    Size size = const Size(360, 1800),
   }) async {
-    usePhoneSurface(tester, logicalSize: const Size(360, 1800));
+    usePhoneSurface(tester, logicalSize: size);
     data.shared.settings = UserSettings(taskSupport: profile);
     await pumpSignedInApp(
       tester,
@@ -125,18 +126,35 @@ void main() {
   testWidgets('is closed and reads nothing until opened; the entry is a '
       'header whose expanded state is announced', (tester) async {
     final handle = tester.ensureSemantics();
-    final port = _Port(() async => _plan());
-    await pump(tester, port: port);
+    try {
+      final port = _Port(() async => _plan());
+      await pump(tester, port: port);
 
-    expect(find.text(en.taskPlanTitle), findsOneWidget);
-    expect(port.calls, 0);
-    expect(find.semantics.byLabel(RegExp(en.taskPlanTitle)), findsWidgets);
-    expect(find.semantics.byAction(SemanticsAction.tap), findsWidgets);
+      expect(find.text(en.taskPlanTitle), findsOneWidget);
+      expect(port.calls, 0);
+      expect(find.semantics.byLabel(RegExp(en.taskPlanTitle)), findsWidgets);
+      expect(find.semantics.byAction(SemanticsAction.tap), findsWidgets);
+      final header = find.descendant(
+        of: find.byType(TaskPlanEntry),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Semantics && widget.properties.expanded != null,
+        ),
+      );
+      expect(
+        tester.getSemantics(header),
+        matchesSemantics(hasExpandedState: true, isExpanded: false),
+      );
 
-    await open(tester);
+      await open(tester);
 
-    expect(port.calls, 1);
-    addTearDown(handle.dispose);
+      expect(port.calls, 1);
+      expect(
+        tester.getSemantics(header),
+        matchesSemantics(hasExpandedState: true, isExpanded: true),
+      );
+    } finally {
+      handle.dispose();
+    }
   });
 
   testWidgets('next shows the first selected task only, with effort', (
@@ -180,8 +198,47 @@ void main() {
       ['Call mum', 'Write report'],
     );
     expect(find.textContaining(en.taskPlanEffort(2)), findsNothing);
-    expect(find.byType(Checkbox), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(TaskPlanEntry),
+        matching: find.byType(Checkbox),
+      ),
+      findsNothing,
+    );
+    expect(find.byType(TaskRow), findsWidgets);
   });
+
+  testWidgets(
+    'the focus plan can be opened on a normal phone at 200% text size',
+    (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final handle = tester.ensureSemantics();
+      try {
+        await pump(
+          tester,
+          port: _Port(() async => _plan()),
+          size: const Size(360, 800),
+        );
+        await tester.ensureVisible(find.text(en.taskPlanTitle));
+        await open(tester);
+        final row = find.descendant(
+          of: find.byType(TaskPlanEntry),
+          matching: find.text('Call mum'),
+        );
+        await tester.ensureVisible(row);
+        await tester.pumpAndSettle();
+        expect(row, findsOneWidget);
+        expect(tester.takeException(), isNull);
+      } finally {
+        handle.dispose();
+      }
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
 
   testWidgets('a selected title opens the existing task details by id', (
     tester,
@@ -230,21 +287,28 @@ void main() {
   testWidgets('offline says so, shows no earlier plan and retries', (
     tester,
   ) async {
-    final port = _Port(
-      () async => throw const NetworkFailure(NetworkProblem.unreachable),
-    );
+    final port = _Port(() async => _plan());
     await pump(tester, port: port);
     await open(tester);
+    final plannedTask = find.descendant(
+      of: find.byType(TaskPlanEntry),
+      matching: find.text('Call mum'),
+    );
+    expect(plannedTask, findsOneWidget);
+    port.answer = () async =>
+        throw const NetworkFailure(NetworkProblem.unreachable);
+    containerOf(tester).invalidate(taskPlanProvider);
+    await tester.pumpAndSettle();
 
     expect(find.text(en.taskPlanOffline), findsOneWidget);
-    expect(find.text('Call mum'), findsNothing);
+    expect(plannedTask, findsNothing);
 
     port.answer = () async => _plan();
     await tester.tap(find.text(en.retry));
     await tester.pumpAndSettle();
 
     expect(find.text(en.taskPlanOffline), findsNothing);
-    expect(find.text('Call mum'), findsWidgets);
+    expect(plannedTask, findsOneWidget);
   });
 
   testWidgets('a malformed answer is a failure, not an empty plan', (

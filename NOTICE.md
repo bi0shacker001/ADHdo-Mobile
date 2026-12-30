@@ -14,7 +14,7 @@ Every early commit of this app's history has the same author, named in the commi
 
 ## Name and logo
 
-The name "Vikunja" and the Vikunja logo belong to the Vikunja project and are not licensed under the MIT License. The original upstream app's icons derive from `logo.svg` of go-vikunja/vikunja and are used with the project's permission. A fork that distributes its own build uses its own name and logo.
+The name "Vikunja" and the Vikunja logo belong to the Vikunja project and are not licensed under the MIT License. The original upstream app's icons derive from `logo.svg` of go-vikunja/vikunja and are used with the project's permission. A fork that distributes its own build uses its own name and logo. ADHdo uses its own product checkmark.
 
 The ADHdo fork uses its own checkmark from the ADHdo server source. The existing native icon slots now contain that mark; upstream store-reference images and history remain upstream material.
 

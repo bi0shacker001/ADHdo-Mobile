@@ -186,6 +186,40 @@ void main() {
       expect(capabilities.has(Capability.userSettingsMergePatch), isFalse);
     });
 
+    group('0.1.0 and user_settings_merge_patch', () {
+      ServerCapabilities derive(
+        bool flag, {
+        Set<ApiVersion> apiVersions = _both,
+      }) => ServerCapabilities.derive(
+        info: ServerInfo(
+          version: ServerVersion.tryParse('0.1.0'),
+          userSettingsMergePatch: flag,
+        ),
+        apiVersions: apiVersions,
+      );
+
+      test('explicit true on v2 has the merge-patch', () {
+        expect(derive(true).has(Capability.userSettingsMergePatch), isTrue);
+      });
+
+      test('false or missing has none', () {
+        expect(derive(false).has(Capability.userSettingsMergePatch), isFalse);
+        expect(
+          ServerCapabilities.derive(
+            info: ServerInfo(version: ServerVersion.tryParse('0.1.0')),
+            apiVersions: _both,
+          ).has(Capability.userSettingsMergePatch),
+          isFalse,
+        );
+      });
+
+      test('v1 only refuses it even when true', () {
+        final capabilities = derive(true, apiVersions: _v1);
+
+        expect(capabilities.has(Capability.userSettingsMergePatch), isFalse);
+      });
+    });
+
     test('a build after a tag counts as that release', () {
       final capabilities = ServerCapabilities.derive(
         info: _info('v2.7.0-6-ge7d7f173'),

@@ -33,6 +33,7 @@ final class ServerInfo {
     this.concurrentWrites,
     this.oauthIssuer,
     this.oauthRefreshCodedRefusals = false,
+    this.userSettingsMergePatch = false,
   });
 
   /// Null when the server reported a version string we cannot interpret.
@@ -82,6 +83,11 @@ final class ServerInfo {
   /// carries a domain code, so a bare 401 is not the server's answer.
   /// False when absent.
   final bool oauthRefreshCodedRefusals;
+
+  /// `user_settings_merge_patch`: the server's v2 `PATCH
+  /// /user/settings/general` merges the settings it is sent. False when
+  /// absent or not a boolean.
+  final bool userSettingsMergePatch;
 }
 
 @immutable

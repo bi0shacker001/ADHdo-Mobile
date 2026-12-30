@@ -261,6 +261,36 @@ void main() {
     }
   });
 
+  test('an explicit user_settings_merge_patch round-trips', () {
+    final info = parseServerInfo(const {
+      'version': '0.1.0',
+      'user_settings_merge_patch': true,
+    });
+
+    expect(info.userSettingsMergePatch, isTrue);
+    final stored = serverInfoToJson(info);
+    expect(stored['user_settings_merge_patch'], isTrue);
+    expect(parseServerInfo(stored).userSettingsMergePatch, isTrue);
+  });
+
+  test('a missing, false or mistyped user_settings_merge_patch is false', () {
+    for (final extra in <Map<String, Object?>>[
+      {},
+      {'user_settings_merge_patch': false},
+      {'user_settings_merge_patch': 'true'},
+      {'user_settings_merge_patch': 1},
+      {'user_settings_merge_patch': null},
+    ]) {
+      final info = parseServerInfo({'version': '0.1.0', ...extra});
+
+      expect(info.userSettingsMergePatch, isFalse);
+      expect(
+        serverInfoToJson(info).containsKey('user_settings_merge_patch'),
+        isFalse,
+      );
+    }
+  });
+
   test('an unreadable version string stays as reported', () {
     final info = parseServerInfo(const {'version': 'custom-build'});
 

@@ -60,6 +60,7 @@ Map<String, Object?> serverInfoToJson(ServerInfo info) => {
   'concurrent_writes': ?info.concurrentWrites,
   'oauth_issuer': ?info.oauthIssuer,
   if (info.oauthRefreshCodedRefusals) 'oauth_refresh_coded_refusals': true,
+  if (info.userSettingsMergePatch) 'user_settings_merge_patch': true,
 };
 
 String _uri(Uri? uri) => uri?.toString() ?? '';

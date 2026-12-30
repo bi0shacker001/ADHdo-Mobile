@@ -24,11 +24,17 @@ const Map<String, Object?> _foreignKeys = {
   },
 };
 
-/// 2.7.0 merge-patches; 2.6.0 and v1 replace the settings whole.
-UserSettingsWritePort _port(Dio dio, {String version = '2.7.0'}) {
+/// 2.7.0 merge-patches; 2.6.0 and v1 replace the settings whole. Any other
+/// v2 server merge-patches only when its /info said so.
+UserSettingsWritePort _port(
+  Dio dio, {
+  String version = '2.7.0',
+  bool mergePatchInfo = false,
+}) {
   final hasV2 = version != 'v1';
   final info = ServerInfo(
     version: ServerVersion.tryParse(hasV2 ? version : '2.3.0'),
+    userSettingsMergePatch: mergePatchInfo,
   );
   final apiVersions = {ApiVersion.v1, if (hasV2) ApiVersion.v2};
   return createUserSettingsWritePort(
@@ -327,6 +333,67 @@ void main() {
           'default_view': null,
         },
       });
+    });
+  });
+
+  group('update on 0.1.0 with user_settings_merge_patch', () {
+    test('sends the one PATCH without a pre-read, and a frontend preference '
+        'another client wrote meanwhile survives the read-back', () async {
+      final body = jsonDecode(
+        fixtureJson('user_settings/v2_user_after_patch_2.7.0.json')['body']!
+            as String,
+      );
+      final state = body as Map<String, Object?>;
+      final settings = state['settings']! as Map<String, Object?>;
+      final frontend = settings['frontend_settings']! as Map<String, Object?>;
+      final patchAnswer = _captured('v2_patch');
+      late final Dio dio;
+      dio = fakeDio({
+        '$_v2/user/settings/general': (request) {
+          // Another client writes immediately before this PATCH is applied.
+          frontend['recent_other_client_pref'] = 'kept';
+          frontend.addAll(
+            _body(dio, 0)['frontend_settings']! as Map<String, Object?>,
+          );
+          return patchAnswer(request);
+        },
+        '$_v2/user': json(state),
+      });
+
+      final result = (await _port(
+        dio,
+        version: '0.1.0',
+        mergePatchInfo: true,
+      ).update(const UserSettingsChanges(minimumPriority: 5)))!;
+
+      expect(_calls(dio), [
+        'PATCH $_v2/user/settings/general',
+        'GET $_v2/user',
+      ]);
+      expect(_body(dio, 0), {
+        'frontend_settings': {'minimum_priority': 5},
+      });
+      expect(result.settings.minimumPriority, 5);
+      expect(frontend, containsPair('recent_other_client_pref', 'kept'));
+      expect(frontend, containsPair('sidebar_width', 320));
+    });
+
+    test('without the flag a 0.1.0 server still gets the full replace', () async {
+      final dio = fakeDio({
+        '$_v2/user/settings/general': _captured('v2_put'),
+        '$_v2/user': sequence([
+          _captured('v2_user_before_put'),
+          _captured('v2_user_after_put'),
+        ]),
+      });
+
+      await _port(dio, version: '0.1.0').update(_put);
+
+      expect(_calls(dio), [
+        'GET $_v2/user',
+        'PUT $_v2/user/settings/general',
+        'GET $_v2/user',
+      ]);
     });
   });
 

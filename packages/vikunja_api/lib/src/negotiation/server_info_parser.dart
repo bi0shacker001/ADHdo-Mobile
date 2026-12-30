@@ -75,6 +75,7 @@ ServerInfo parseServerInfo(Map<String, Object?> json, {Uri? serverRoot}) {
       _ => null,
     },
     oauthRefreshCodedRefusals: _bool(json['oauth_refresh_coded_refusals']),
+    userSettingsMergePatch: _bool(json['user_settings_merge_patch']),
   );
 }
 

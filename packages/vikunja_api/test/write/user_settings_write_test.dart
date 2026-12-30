@@ -337,12 +337,11 @@ void main() {
   });
 
   group('update on 0.1.0 with user_settings_merge_patch', () {
-    test('sends the one PATCH without a pre-read, and a frontend preference '
-        'another client wrote meanwhile survives the read-back', () async {
-      final body = jsonDecode(
-        fixtureJson('user_settings/v2_user_after_patch_2.7.0.json')['body']!
-            as String,
+    test('PATCH preserves an intervening frontend preference', () async {
+      final fixture = fixtureJson(
+        'user_settings/v2_user_after_patch_2.7.0.json',
       );
+      final body = jsonDecode(fixture['body']! as String);
       final state = body as Map<String, Object?>;
       final settings = state['settings']! as Map<String, Object?>;
       final frontend = settings['frontend_settings']! as Map<String, Object?>;
@@ -360,11 +359,9 @@ void main() {
         '$_v2/user': json(state),
       });
 
-      final result = (await _port(
-        dio,
-        version: '0.1.0',
-        mergePatchInfo: true,
-      ).update(const UserSettingsChanges(minimumPriority: 5)))!;
+      final port = _port(dio, version: '0.1.0', mergePatchInfo: true);
+      const changes = UserSettingsChanges(minimumPriority: 5);
+      final result = (await port.update(changes))!;
 
       expect(_calls(dio), [
         'PATCH $_v2/user/settings/general',
@@ -378,7 +375,7 @@ void main() {
       expect(frontend, containsPair('sidebar_width', 320));
     });
 
-    test('without the flag a 0.1.0 server still gets the full replace', () async {
+    test('0.1.0 without the flag still uses full replace', () async {
       final dio = fakeDio({
         '$_v2/user/settings/general': _captured('v2_put'),
         '$_v2/user': sequence([

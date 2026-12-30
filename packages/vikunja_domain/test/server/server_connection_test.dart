@@ -90,6 +90,9 @@ void main() {
       ('v2.3.9', {ApiVersion.v1}, false),
       ('v2.4.0', {ApiVersion.v1}, true),
       ('v2.8.0', {ApiVersion.v1, ApiVersion.v2}, true),
+      ('0.1.0~git20261229.42b6c84629', {ApiVersion.v2}, true),
+      ('0.1.0~git20261229.42b6c84629', {ApiVersion.v1, ApiVersion.v2}, true),
+      ('0.1.0~git20261229.42b6c84629', {ApiVersion.v1}, false),
       ('dev', {ApiVersion.v2}, true),
       ('garbage', {ApiVersion.v2}, true),
     ]) {

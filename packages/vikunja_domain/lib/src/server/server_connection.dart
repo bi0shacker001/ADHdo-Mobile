@@ -30,9 +30,13 @@ final class ServerConnection {
       !apiVersions.contains(ApiVersion.v2) &&
       (info.version?.isAtLeast(2, 4) ?? false);
 
-  /// Vikunja 2.3 has no route to read a task by its project and index; a
-  /// version the app cannot read (only possible with `/api/v2`) is newer.
-  bool get hasTaskByIndexRoute => info.version?.isAtLeast(2, 4) ?? true;
+  /// The by-index route is part of `/api/v2`. A fork may report its own
+  /// release numbering (such as ADHdo), so the reachable v2 endpoint is
+  /// stronger evidence than its release version. For v1-only servers retain
+  /// the older version-based fallback.
+  bool get hasTaskByIndexRoute =>
+      apiVersions.contains(ApiVersion.v2) ||
+      (info.version?.isAtLeast(2, 4) ?? true);
 
   ApiVersion get preferredApiVersion =>
       apiVersions.contains(ApiVersion.v2) ? ApiVersion.v2 : ApiVersion.v1;

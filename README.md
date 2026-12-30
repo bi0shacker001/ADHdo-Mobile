@@ -6,7 +6,7 @@ Initial upstream source: `288f6f14908a0b3d67a156775eadc7eb5df9917d`. Preserve th
 
 ## Development
 
-See [upstream development guide](docs/development.md). Use the Flutter version pinned in `tool/ci/pins.sh`, Android SDK or macOS with Xcode, and `flutter pub get` at the root. Run `tool/ci/checks.sh` and `tool/ci/test.sh` for the existing qualification. Development is on `develop`; release builds, signing and publication must use separately configured ADHdo release channels, not the upstream store credentials or upstream release automation. The initial development source is not a signed production app.
+See [upstream development guide](docs/development.md). Use the Flutter version pinned in `tool/ci/pins.sh`, Android SDK or macOS with Xcode, and `flutter pub get` at the root. Run `tool/ci/checks.sh` and `tool/ci/test.sh` for the existing qualification. Development is on `develop`; release builds, signing and publication must use separately configured ADHdo release channels, not the upstream store credentials or upstream release automation. Promoting qualified source to `unstable` runs the same native checks and retains an unsigned Android APK and an unsigned iOS application archive, each labeled with the exact commit. These are qualification artifacts, not installable releases; production distribution needs separate ADHdo signing credentials and distribution information.
 
 The server's native `/api/v2` and OAuth endpoints remain authoritative; do not substitute application version numbers for API capabilities. Healthcare-only server restrictions must still be enforced by the server. Native device verification and Authentik enrollment are required before rollout.
 

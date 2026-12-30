@@ -24,7 +24,12 @@ sys.exit("error: no iPhone simulator available")
 
 use_selected_xcode
 setup_flutter
-(cd "${repo_root}/app" && flutter build ios --release --no-codesign)
+if [[ "${ADHDO_UNSTABLE_ARTIFACT:-}" == true ]]; then
+  (cd "${repo_root}/app" && flutter build ios --release --no-codesign \
+    --dart-define="SOURCE_CODE_URL=https://github.com/bi0shacker001/ADHdo-Mobile/tree/${GITHUB_SHA}")
+else
+  (cd "${repo_root}/app" && flutter build ios --release --no-codesign)
+fi
 python3 -I "${repo_root}/tool/ci/ios_notices.py" "${repo_root}/app/build/ios/iphoneos/Runner.app"
 python3 -I "${repo_root}/tool/ci/required_reason_apis.py" "${repo_root}/app/build/ios/iphoneos/Runner.app"
 # RunnerTests has no host app (tool/add_runner_tests.rb), so this builds no
@@ -32,3 +37,11 @@ python3 -I "${repo_root}/tool/ci/required_reason_apis.py" "${repo_root}/app/buil
 simulator="$(ios_simulator)"
 xcodebuild test -project "${repo_root}/app/ios/Runner.xcodeproj" -scheme RunnerTests \
   -destination "id=${simulator}" CODE_SIGNING_ALLOWED=NO
+
+# Retain the checked device application, explicitly not a signed IPA.
+if [[ "${ADHDO_UNSTABLE_ARTIFACT:-}" == true ]]; then
+  output="${repo_root}/app/build/ios/iphoneos"
+  identifier="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$output/Runner.app/Info.plist")"
+  [[ "$identifier" == com.oniimediaworks.adhdo ]]
+  ditto -c -k --keepParent "$output/Runner.app" "$output/ADHdo-unsigned.zip"
+fi

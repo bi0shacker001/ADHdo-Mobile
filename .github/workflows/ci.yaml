@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [develop]
+    branches: [develop, unstable]
   pull_request:
   # The schedule runs osv only: advisories appear after a lockfile last changed.
   schedule:
@@ -258,6 +258,16 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('app/android/app/gradle.lockfile', 'app/android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-${{ runner.os }}-
       - run: tool/ci/android.sh
+        env:
+          ADHDO_UNSTABLE_ARTIFACT: ${{ github.repository == 'bi0shacker001/ADHdo-Mobile' && github.repository_id == '1517599231' && github.ref == 'refs/heads/unstable' }}
+      - name: Retain unsigned ADHdo qualification artifact
+        if: github.repository == 'bi0shacker001/ADHdo-Mobile' && github.repository_id == '1517599231' && github.ref == 'refs/heads/unstable'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ADHdo-Android-unsigned-${{ github.sha }}
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
 
   osv:
     runs-on: ubuntu-24.04
@@ -294,3 +304,13 @@ jobs:
           key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
           restore-keys: pub-${{ runner.os }}-
       - run: tool/ci/ios.sh
+        env:
+          ADHDO_UNSTABLE_ARTIFACT: ${{ github.repository == 'bi0shacker001/ADHdo-Mobile' && github.repository_id == '1517599231' && github.ref == 'refs/heads/unstable' }}
+      - name: Retain unsigned ADHdo qualification artifact
+        if: github.repository == 'bi0shacker001/ADHdo-Mobile' && github.repository_id == '1517599231' && github.ref == 'refs/heads/unstable'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ADHdo-iOS-unsigned-app-${{ github.sha }}
+          path: app/build/ios/iphoneos/ADHdo-unsigned.zip
+          if-no-files-found: error
+          retention-days: 14

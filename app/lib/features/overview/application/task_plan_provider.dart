@@ -11,8 +11,9 @@ import 'package:vikunja_mobile/core/time/clock_tick_provider.dart';
 
 /// The authorized, typed read port of `accountId`'s task plan. It is rebuilt
 /// only where the connection's root or plan support changes.
-final ProviderFamily<TaskPlanPort, String> taskPlanPortProvider =
-    Provider.autoDispose.family<TaskPlanPort, String>((ref, accountId) {
+final ProviderFamily<TaskPlanPort, String> taskPlanPortProvider = Provider
+    .autoDispose
+    .family<TaskPlanPort, String>((ref, accountId) {
       ref.watch(
         accountsProvider.select(
           (accounts) => switch (accounts.value?.find(accountId)) {

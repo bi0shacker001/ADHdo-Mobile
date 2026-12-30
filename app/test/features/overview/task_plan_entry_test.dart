@@ -142,7 +142,20 @@ void main() {
       );
       expect(
         tester.getSemantics(header),
-        matchesSemantics(hasExpandedState: true, isExpanded: false),
+        matchesSemantics(
+          label: '${en.taskPlanTitle}\n${en.taskPlanSubtitle}',
+          textDirection: TextDirection.ltr,
+          hasTapAction: true,
+          hasFocusAction: true,
+          isButton: true,
+          isHeader: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+          hasSelectedState: true,
+          hasExpandedState: true,
+          isExpanded: false,
+        ),
       );
 
       await open(tester);
@@ -150,7 +163,20 @@ void main() {
       expect(port.calls, 1);
       expect(
         tester.getSemantics(header),
-        matchesSemantics(hasExpandedState: true, isExpanded: true),
+        matchesSemantics(
+          label: '${en.taskPlanTitle}\n${en.taskPlanSubtitle}',
+          textDirection: TextDirection.ltr,
+          hasTapAction: true,
+          hasFocusAction: true,
+          isButton: true,
+          isHeader: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+          hasSelectedState: true,
+          hasExpandedState: true,
+          isExpanded: true,
+        ),
       );
     } finally {
       handle.dispose();
@@ -220,15 +246,23 @@ void main() {
           port: _Port(() async => _plan()),
           size: const Size(360, 800),
         );
-        await tester.ensureVisible(find.text(en.taskPlanTitle));
+        final header = find.text(en.taskPlanTitle);
+        final scroll = find.byType(CustomScrollView).first;
+        for (var i = 0; i < 8 && header.hitTestable().evaluate().isEmpty; i++) {
+          await tester.drag(scroll, const Offset(0, -250));
+          await tester.pumpAndSettle();
+        }
+        expect(header.hitTestable(), findsOneWidget);
         await open(tester);
         final row = find.descendant(
           of: find.byType(TaskPlanEntry),
           matching: find.text('Call mum'),
         );
-        await tester.ensureVisible(row);
-        await tester.pumpAndSettle();
-        expect(row, findsOneWidget);
+        for (var i = 0; i < 8 && row.hitTestable().evaluate().isEmpty; i++) {
+          await tester.drag(scroll, const Offset(0, -200));
+          await tester.pumpAndSettle();
+        }
+        expect(row.hitTestable(), findsOneWidget);
         expect(tester.takeException(), isNull);
       } finally {
         handle.dispose();

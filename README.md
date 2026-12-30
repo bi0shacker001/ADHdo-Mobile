@@ -12,4 +12,4 @@ The server's native `/api/v2` and OAuth endpoints remain authoritative; do not s
 
 ## License
 
-The upstream app is MIT licensed, with third-party notices in [NOTICE.md](NOTICE.md) and the full [LICENSE](LICENSE). The Vikunja name and logo are not part of the MIT license; the ADHdo app uses its own product identity.
+The upstream app is MIT licensed, with third-party notices in [NOTICE.md](NOTICE.md) and the full [LICENSE](LICENSE). See [contributing terms](CONTRIBUTING.md). The Vikunja name and logo are not part of the MIT license; the ADHdo app uses its own product identity.

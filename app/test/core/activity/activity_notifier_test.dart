@@ -568,7 +568,7 @@ void main() {
             created: DateTime.utc(2026, 10, 13),
           ),
         ),
-        (title: 'Vikunja', body: 'Anna created the project unnamed'),
+        (title: 'ADHdo', body: 'Anna created the project unnamed'),
       );
     });
 

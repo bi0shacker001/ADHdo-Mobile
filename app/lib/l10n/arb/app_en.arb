@@ -9926,15 +9926,15 @@
   "@aboutSupportSubtitle": {
     "description": "Under aboutSupport on the About page."
   },
-  "aboutPrivacyPolicy": "Privacy policy",
+  "aboutPrivacyPolicy": "Upstream privacy policy",
   "@aboutPrivacyPolicy": {
     "description": "Opens the privacy policy on vikunja.io at its section on the app, in the browser; the server's own legal links are elsewhere (legalPrivacy)."
   },
-  "aboutLegalNotice": "Legal notice",
+  "aboutLegalNotice": "Upstream legal notice",
   "@aboutLegalNotice": {
     "description": "Opens the legal notice (the German Impressum) on vikunja.io in the browser; the server's own is legalImprint."
   },
-  "aboutLegalNoticeSubtitle": "Who publishes the app",
+  "aboutLegalNoticeSubtitle": "Publisher of the original Vikunja app",
   "@aboutLegalNoticeSubtitle": {
     "description": "Under aboutLegalNotice on the About page."
   },
@@ -9942,7 +9942,7 @@
   "@aboutNameAndLogoHeading": {
     "description": "Section header on the About page."
   },
-  "aboutNameAndLogo": "The name Vikunja and the Vikunja logo belong to the Vikunja project and are not licensed under the MIT License. The app's icons derive from the logo and are used with the project's permission. A fork that distributes its own build uses its own name and logo.",
+  "aboutNameAndLogo": "The name Vikunja and the Vikunja logo belong to the Vikunja project and are not licensed under the MIT License. The original app used Vikunja's logo with its permission. ADHdo uses its own name and logo.",
   "@aboutNameAndLogo": {
     "description": "The name and logo notice on the About page: they are not under the MIT License."
   },

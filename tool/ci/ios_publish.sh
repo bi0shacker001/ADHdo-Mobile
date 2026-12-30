@@ -20,7 +20,7 @@
 # its password, the certificate's SHA-256 committed as ios= in
 # release_certificates.txt; VIKUNJA_APP_IOS_APP_PROFILE_BASE64 and
 # VIKUNJA_APP_IOS_WIDGETS_PROFILE_BASE64, the App Store profiles of
-# io.vikunja.app and io.vikunja.app.widgets in base64, whose team signs;
+# com.oniimediaworks.adhdo and com.oniimediaworks.adhdo.widgets in base64, whose team signs;
 # VIKUNJA_APP_ASC_KEY_ID, VIKUNJA_APP_ASC_ISSUER_ID and VIKUNJA_APP_ASC_KEY_P8,
 # the App Store Connect API key's id, its issuer id and the content of its
 # AuthKey_<id>.p8, which is written to a file of its own only for the upload.
@@ -224,11 +224,11 @@ read_profile() {
   fi
 }
 
-read_profile app VIKUNJA_APP_IOS_APP_PROFILE_BASE64 io.vikunja.app app/ios/Runner/Runner.entitlements \
+read_profile app VIKUNJA_APP_IOS_APP_PROFILE_BASE64 com.oniimediaworks.adhdo app/ios/Runner/Runner.entitlements \
   "$app_profile_base64"
 app_profile="$profile_uuid"
 team="$profile_team"
-read_profile widgets VIKUNJA_APP_IOS_WIDGETS_PROFILE_BASE64 io.vikunja.app.widgets \
+read_profile widgets VIKUNJA_APP_IOS_WIDGETS_PROFILE_BASE64 com.oniimediaworks.adhdo.widgets \
   app/ios/VikunjaWidgets/VikunjaWidgets.entitlements "$widgets_profile_base64"
 widgets_profile="$profile_uuid"
 unset app_profile_base64 widgets_profile_base64

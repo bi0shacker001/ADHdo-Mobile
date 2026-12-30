@@ -98,6 +98,6 @@ with TemporaryDirectory(dir=ROOT, prefix='.icon-build-') as tmp:
     variants = {'icon-android-legacy-1024':'logo','icon-background-1024':'background',
                 'icon-foreground-1024':'mask','icon-monochrome-1024':'mask',
                 'icon-ios-1024':'opaque','icon-ios-dark-1024':'opaque',
-                'logo-1024':'logo','notification-960':'mask','play-icon-512':'opaque'}
+                'logo-1024':'logo','notification-960':'mask','play-icon-512':'logo'}
     for name,kind in variants.items():
         render(ROOT/'png'/f'{name}.png',kind,rgb=kind=='opaque')

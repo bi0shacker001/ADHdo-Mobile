@@ -246,12 +246,12 @@ fetch_website_pages() {
 # Each signed bundle of the iOS app: its path in the app's folder, its bundle
 # id and its committed entitlements.
 IOS_SIGNED_BUNDLES=(
-  "Runner.app io.vikunja.app app/ios/Runner/Runner.entitlements"
-  "Runner.app/PlugIns/VikunjaWidgets.appex io.vikunja.app.widgets app/ios/VikunjaWidgets/VikunjaWidgets.entitlements"
+  "Runner.app com.oniimediaworks.adhdo app/ios/Runner/Runner.entitlements"
+  "Runner.app/PlugIns/VikunjaWidgets.appex com.oniimediaworks.adhdo.widgets app/ios/VikunjaWidgets/VikunjaWidgets.entitlements"
 )
 
-# file, team id[, the App Store profiles' UUIDs of io.vikunja.app and
-# io.vikunja.app.widgets]: the export options of the App Store IPA, signed
+# file, team id[, the App Store profiles' UUIDs of com.oniimediaworks.adhdo and
+# com.oniimediaworks.adhdo.widgets]: the export options of the App Store IPA, signed
 # manually with the profiles or else automatically for the team.
 # manageAppVersionAndBuildNumber off: the version is the tag's, never Xcode's.
 write_ios_export_options() {
@@ -260,9 +260,9 @@ write_ios_export_options() {
   if (($# == 4)); then
     signing="	<key>provisioningProfiles</key>
 	<dict>
-		<key>io.vikunja.app</key>
+		<key>com.oniimediaworks.adhdo</key>
 		<string>$3</string>
-		<key>io.vikunja.app.widgets</key>
+		<key>com.oniimediaworks.adhdo.widgets</key>
 		<string>$4</string>
 	</dict>
 	<key>signingCertificate</key>

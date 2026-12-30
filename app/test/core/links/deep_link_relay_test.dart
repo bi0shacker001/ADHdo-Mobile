@@ -117,7 +117,7 @@ void main() {
       expect(relay.accept(taskLink), isTrue);
       expect(relay.accept(identifierLink), isTrue);
       expect(
-        relay.accept(Uri.parse('VIKUNJA-IO.Vikunja.APP://Task/7')),
+        relay.accept(Uri.parse('VIKUNJA-COM.ONIIMEDIAWORKS.ADHDO://Task/7')),
         isTrue,
       );
       await pumpEventQueue();

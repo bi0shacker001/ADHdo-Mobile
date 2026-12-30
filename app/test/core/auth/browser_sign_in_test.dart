@@ -100,7 +100,9 @@ void main() {
       'code_challenge': isNotEmpty,
       'code_challenge_method': 'S256',
     });
-    expect(fakes.webAuthenticator.schemes, ['vikunja-com.oniimediaworks.adhdo']);
+    expect(fakes.webAuthenticator.schemes, [
+      'vikunja-com.oniimediaworks.adhdo',
+    ]);
     expect(fakes.tokenGateway.exchangedCodes, ['auth-code']);
     expect(
       fakes.tokenGateway.exchangeRequests.single.state,

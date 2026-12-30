@@ -2,19 +2,20 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-const _appId = 'io.vikunja.app';
+const _appId = 'com.oniimediaworks.adhdo';
+const _androidNamespace = 'io.vikunja.app';
 const _appGroup = 'group.$_appId';
 
 void main() {
   group('Android', () {
-    test('applicationId and namespace are the app id', () {
+    test('app id differs from the internal Android namespace', () {
       final gradle = File('android/app/build.gradle.kts').readAsStringSync();
 
       expect(_assignments(gradle, 'applicationId'), [_appId]);
-      expect(_assignments(gradle, 'namespace'), [_appId]);
+      expect(_assignments(gradle, 'namespace'), [_androidNamespace]);
     });
 
-    test('every Kotlin file lives in the app id package of its folder', () {
+    test('Kotlin files live in the native namespace of their folder', () {
       final files = [
         for (final root in [
           'android/app/src/main/kotlin',
@@ -61,14 +62,14 @@ void main() {
           match[1]!,
       ];
       expect(receivers, [
-        '$_appId.widgets.TasksWidgetReceiver',
-        '$_appId.widget.AppWidgetReciever',
-        '$_appId.widgets.QuickAddWidgetReceiver',
+        '$_androidNamespace.widgets.TasksWidgetReceiver',
+        '$_androidNamespace.widget.AppWidgetReciever',
+        '$_androidNamespace.widgets.QuickAddWidgetReceiver',
       ]);
       expect(declared, containsAll(receivers));
     });
 
-    test('the launcher label is Vikunja', () {
+    test('the launcher label is ADHdo', () {
       final manifest = File('android/app/src/main/AndroidManifest.xml')
           .readAsStringSync();
 
@@ -76,7 +77,7 @@ void main() {
         RegExp(r'<application\b[^>]*\bandroid:label="([^"]*)"')
             .firstMatch(manifest)
             ?.group(1),
-        'Vikunja',
+        'ADHdo',
       );
     });
   });
@@ -93,17 +94,17 @@ void main() {
       ]);
     });
 
-    test('the widget extension is named Vikunja', () {
+    test('the widget extension is named ADHdo', () {
       expect(_settings(project, 'INFOPLIST_KEY_CFBundleDisplayName'), [
-        'Vikunja',
-        'Vikunja',
-        'Vikunja',
+        'ADHdo',
+        'ADHdo',
+        'ADHdo',
       ]);
     });
 
-    test('the app is named Vikunja', () {
-      expect(_plistString(infoPlist, 'CFBundleDisplayName'), 'Vikunja');
-      expect(_plistString(infoPlist, 'CFBundleName'), 'Vikunja');
+    test('the app is named ADHdo', () {
+      expect(_plistString(infoPlist, 'CFBundleDisplayName'), 'ADHdo');
+      expect(_plistString(infoPlist, 'CFBundleName'), 'ADHdo');
     });
 
     test('every entitlements file grants the App Group', () {

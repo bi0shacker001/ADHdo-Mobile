@@ -13,7 +13,7 @@ const Map<String, ({int launcher, int layer, int notification})> _sizes = {
   'xxhdpi': (launcher: 144, layer: 324, notification: 72),
   'xxxhdpi': (launcher: 192, layer: 432, notification: 96),
 };
-const _blue = [0x19, 0x6A, 0xFF];
+const _green = [0x23, 0x64, 0x59];
 
 const _colourTypeRgb = 2;
 const _colourTypeGreyAlpha = 4;
@@ -87,27 +87,27 @@ void main() {
     }
   });
 
-  testWidgets('every adaptive background is Vikunja blue throughout', (
+  testWidgets('every adaptive background is ADHdo green throughout', (
     tester,
   ) async {
     for (final density in _sizes.keys) {
       final path = '$_res/drawable-$density/ic_launcher_background.png';
       final rgba = await _straightRgba(tester, path);
-      final offBlue = <int>[];
+      final offGreen = <int>[];
       for (var i = 0; i < rgba.length; i += 4) {
         // flutter_launcher_icons' scaling rounds a grid of pixels one step
         // down at hdpi.
         final near = [
           for (var channel = 0; channel < 3; channel++)
-            (rgba[i + channel] - _blue[channel]).abs() <= 1,
+            (rgba[i + channel] - _green[channel]).abs() <= 1,
         ];
-        if (near.contains(false) || rgba[i + 3] != 255) offBlue.add(i ~/ 4);
+        if (near.contains(false) || rgba[i + 3] != 255) offGreen.add(i ~/ 4);
       }
-      expect(offBlue, isEmpty, reason: path);
+      expect(offGreen, isEmpty, reason: path);
     }
   });
 
-  testWidgets('the App Store icon has no alpha channel and a blue corner', (
+  testWidgets('the App Store icon has no alpha channel and a green corner', (
     tester,
   ) async {
     const path =
@@ -117,7 +117,7 @@ void main() {
     expect(header.colourType, _colourTypeRgb);
 
     final rgba = await _straightRgba(tester, path);
-    expect(rgba.sublist(0, 4), [..._blue, 255]);
+    expect(rgba.sublist(0, 4), [..._green, 255]);
   });
 
   testWidgets('the in-app logo has its three sizes and transparent corners', (

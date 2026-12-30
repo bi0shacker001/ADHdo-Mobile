@@ -28,9 +28,9 @@ UUID = '0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0'
 CERTIFICATE = b'the DER bytes of the distribution certificate'
 OTHER_CERTIFICATE = b'another certificate'
 NOW = datetime.datetime(2026, 11, 30, 12, 0)
-GROUPS = {'com.apple.security.application-groups': ['group.io.vikunja.app']}
+GROUPS = {'com.apple.security.application-groups': ['group.com.oniimediaworks.adhdo']}
 DETAILS = f'''Executable=/work/ipa/Payload/Runner.app/Runner
-Identifier=io.vikunja.app
+Identifier=com.oniimediaworks.adhdo
 Format=app bundle with Mach-O thin (arm64)
 CodeDirectory v=20500 size=35783 flags=0x0(none) hashes=1108+7 location=embedded
 Signature size=4790
@@ -43,7 +43,7 @@ Sealed Resources version=2 rules=10 files=102
 Internal requirements count=1 size=208
 '''
 ADHOC_DETAILS = '''Executable=/work/ipa/Payload/Runner.app/Runner
-Identifier=io.vikunja.app
+Identifier=com.oniimediaworks.adhdo
 Format=app bundle with Mach-O thin (arm64)
 CodeDirectory v=20400 size=35783 flags=0x2(adhoc) hashes=1108+7 location=embedded
 Signature=adhoc
@@ -81,7 +81,7 @@ else:
 '''
 
 
-def app_store_profile(bundle_id='io.vikunja.app', **changes):
+def app_store_profile(bundle_id='com.oniimediaworks.adhdo', **changes):
     profile = {
         'AppIDName': 'Vikunja',
         'TeamIdentifier': [TEAM],
@@ -180,12 +180,12 @@ class EntitlementsTest(unittest.TestCase):
 
 
 class ProfileTest(unittest.TestCase):
-    def errors(self, profile, bundle_id='io.vikunja.app', certificate=sha256(CERTIFICATE)):
+    def errors(self, profile, bundle_id='com.oniimediaworks.adhdo', certificate=sha256(CERTIFICATE)):
         return profile_errors(profile, bundle_id, GROUPS, certificate, NOW)
 
     def test_an_app_store_profile_passes(self):
         self.assertEqual(self.errors(app_store_profile()), [])
-        self.assertEqual(self.errors(app_store_profile('io.vikunja.app.widgets'), 'io.vikunja.app.widgets'), [])
+        self.assertEqual(self.errors(app_store_profile('com.oniimediaworks.adhdo.widgets'), 'com.oniimediaworks.adhdo.widgets'), [])
 
     def test_without_a_committed_certificate_any_certificate_passes(self):
         self.assertEqual(self.errors(app_store_profile(DeveloperCertificates=[OTHER_CERTIFICATE]), certificate=''),
@@ -196,8 +196,8 @@ class ProfileTest(unittest.TestCase):
                          [f'it does not include the certificate {sha256(CERTIFICATE)}'])
 
     def test_the_bundle_id(self):
-        self.assertEqual(self.errors(app_store_profile(), 'io.vikunja.app.widgets'),
-                         [f'it is for {TEAM}.io.vikunja.app, not {TEAM}.io.vikunja.app.widgets'])
+        self.assertEqual(self.errors(app_store_profile(), 'com.oniimediaworks.adhdo.widgets'),
+                         [f'it is for {TEAM}.com.oniimediaworks.adhdo, not {TEAM}.com.oniimediaworks.adhdo.widgets'])
         wildcard = app_store_profile()
         wildcard['Entitlements']['application-identifier'] = f'{TEAM}.*'
         self.assertEqual(len(self.errors(wildcard)), 1)
@@ -225,7 +225,7 @@ class ProfileTest(unittest.TestCase):
         profile = app_store_profile()
         del profile['Entitlements']['com.apple.security.application-groups']
         self.assertEqual(self.errors(profile),
-                         ['it lacks the entitlement com.apple.security.application-groups group.io.vikunja.app'])
+                         ['it lacks the entitlement com.apple.security.application-groups group.com.oniimediaworks.adhdo'])
 
     def test_ios_and_a_uuid(self):
         self.assertEqual(self.errors(app_store_profile(Platform=['OSX'])), ['it is not for iOS'])
@@ -236,16 +236,16 @@ class ProfileTest(unittest.TestCase):
             path = os.path.join(temp, 'profile.plist')
             with open(path, 'wb') as f:
                 plistlib.dump(app_store_profile(), f)
-            result = run('profile', path, 'io.vikunja.app', RUNNER_ENTITLEMENTS, sha256(CERTIFICATE))
+            result = run('profile', path, 'com.oniimediaworks.adhdo', RUNNER_ENTITLEMENTS, sha256(CERTIFICATE))
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout, f'UUID={UUID}\nTEAM={TEAM}\nEXPIRES=2027-11-30\n')
-            result = run('profile', path, 'io.vikunja.app.widgets', WIDGETS_ENTITLEMENTS)
+            result = run('profile', path, 'com.oniimediaworks.adhdo.widgets', WIDGETS_ENTITLEMENTS)
             self.assertEqual(result.returncode, 1)
-            self.assertIn('error: the profile for io.vikunja.app.widgets: it is for', result.stderr)
-            self.assertEqual(run('profile', path, 'io.vikunja.app', RUNNER_ENTITLEMENTS, 'ABC').returncode, 1)
+            self.assertIn('error: the profile for com.oniimediaworks.adhdo.widgets: it is for', result.stderr)
+            self.assertEqual(run('profile', path, 'com.oniimediaworks.adhdo', RUNNER_ENTITLEMENTS, 'ABC').returncode, 1)
             with open(path, 'w', encoding='utf-8') as f:
                 f.write('not a plist')
-            result = run('profile', path, 'io.vikunja.app', RUNNER_ENTITLEMENTS)
+            result = run('profile', path, 'com.oniimediaworks.adhdo', RUNNER_ENTITLEMENTS)
             self.assertEqual(result.returncode, 1)
             self.assertIn('cannot be read', result.stderr)
 
@@ -266,7 +266,7 @@ class SamePlistTest(unittest.TestCase):
 
 
 class AdhocTest(unittest.TestCase):
-    TWO = {'com.apple.security.application-groups': ['group.io.vikunja.app'], 'aps-environment': 'production'}
+    TWO = {'com.apple.security.application-groups': ['group.com.oniimediaworks.adhdo'], 'aps-environment': 'production'}
 
     def test_differences(self):
         self.assertEqual(plist_differences(GROUPS, GROUPS), [])
@@ -274,7 +274,7 @@ class AdhocTest(unittest.TestCase):
         self.assertEqual(plist_differences({**GROUPS, 'get-task-allow': True}, GROUPS),
                          ['it has get-task-allow besides'])
         self.assertEqual(plist_differences({'com.apple.security.application-groups': ['group.other']}, GROUPS),
-                         ["its com.apple.security.application-groups is ['group.other'], not ['group.io.vikunja.app']"])
+                         ["its com.apple.security.application-groups is ['group.other'], not ['group.com.oniimediaworks.adhdo']"])
 
     def test_the_command_takes_keys_in_any_order(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -303,66 +303,66 @@ class AdhocTest(unittest.TestCase):
 
 
 class SignedTest(unittest.TestCase):
-    SIGNED = {'application-identifier': f'{TEAM}.io.vikunja.app', 'com.apple.developer.team-identifier': TEAM,
+    SIGNED = {'application-identifier': f'{TEAM}.com.oniimediaworks.adhdo', 'com.apple.developer.team-identifier': TEAM,
               'get-task-allow': False, 'beta-reports-active': True, **GROUPS}
 
     def test_a_distribution_signature_passes(self):
-        self.assertEqual(signed_errors(self.SIGNED, TEAM, 'io.vikunja.app', GROUPS), [])
+        self.assertEqual(signed_errors(self.SIGNED, TEAM, 'com.oniimediaworks.adhdo', GROUPS), [])
 
     def test_only_the_application_identifier_must_be_added(self):
-        self.assertEqual(signed_errors({'application-identifier': f'{TEAM}.io.vikunja.app', **GROUPS}, TEAM,
-                                       'io.vikunja.app', GROUPS), [])
+        self.assertEqual(signed_errors({'application-identifier': f'{TEAM}.com.oniimediaworks.adhdo', **GROUPS}, TEAM,
+                                       'com.oniimediaworks.adhdo', GROUPS), [])
 
     def test_failures(self):
-        self.assertEqual(signed_errors(self.SIGNED, 'ZZ99YY88XX', 'io.vikunja.app', GROUPS),
-                         [f'it is signed for {TEAM}.io.vikunja.app, not ZZ99YY88XX.io.vikunja.app',
+        self.assertEqual(signed_errors(self.SIGNED, 'ZZ99YY88XX', 'com.oniimediaworks.adhdo', GROUPS),
+                         [f'it is signed for {TEAM}.com.oniimediaworks.adhdo, not ZZ99YY88XX.com.oniimediaworks.adhdo',
                           f"its entitlement com.apple.developer.team-identifier is '{TEAM}', not 'ZZ99YY88XX'"])
-        self.assertEqual(signed_errors({**self.SIGNED, 'get-task-allow': True}, TEAM, 'io.vikunja.app', GROUPS),
+        self.assertEqual(signed_errors({**self.SIGNED, 'get-task-allow': True}, TEAM, 'com.oniimediaworks.adhdo', GROUPS),
                          ['it allows a debugger (get-task-allow)'])
         lost = {key: value for key, value in self.SIGNED.items() if key not in GROUPS}
-        self.assertEqual(signed_errors(lost, TEAM, 'io.vikunja.app', GROUPS),
+        self.assertEqual(signed_errors(lost, TEAM, 'com.oniimediaworks.adhdo', GROUPS),
                          ['it lacks the committed entitlement com.apple.security.application-groups'])
 
     def test_a_keychain_group_of_the_bundle_alone(self):
-        self.assertEqual(signed_errors({**self.SIGNED, 'keychain-access-groups': [f'{TEAM}.io.vikunja.app']}, TEAM,
-                                       'io.vikunja.app', GROUPS), [])
-        widgets = {**self.SIGNED, 'application-identifier': f'{TEAM}.io.vikunja.app.widgets',
-                   'keychain-access-groups': [f'{TEAM}.io.vikunja.app.widgets']}
-        self.assertEqual(signed_errors(widgets, TEAM, 'io.vikunja.app.widgets', GROUPS), [])
-        for groups in ([f'{TEAM}.*'], [f'{TEAM}.io.vikunja.app', 'com.apple.token'], ['com.apple.token'],
-                       [f'{TEAM}.io.vikunja.app.widgets'], ['ZZ99YY88XX.io.vikunja.app'], [], f'{TEAM}.io.vikunja.app'):
+        self.assertEqual(signed_errors({**self.SIGNED, 'keychain-access-groups': [f'{TEAM}.com.oniimediaworks.adhdo']}, TEAM,
+                                       'com.oniimediaworks.adhdo', GROUPS), [])
+        widgets = {**self.SIGNED, 'application-identifier': f'{TEAM}.com.oniimediaworks.adhdo.widgets',
+                   'keychain-access-groups': [f'{TEAM}.com.oniimediaworks.adhdo.widgets']}
+        self.assertEqual(signed_errors(widgets, TEAM, 'com.oniimediaworks.adhdo.widgets', GROUPS), [])
+        for groups in ([f'{TEAM}.*'], [f'{TEAM}.com.oniimediaworks.adhdo', 'com.apple.token'], ['com.apple.token'],
+                       [f'{TEAM}.com.oniimediaworks.adhdo.widgets'], ['ZZ99YY88XX.com.oniimediaworks.adhdo'], [], f'{TEAM}.com.oniimediaworks.adhdo'):
             with self.subTest(groups):
                 self.assertEqual(
-                    signed_errors({**self.SIGNED, 'keychain-access-groups': groups}, TEAM, 'io.vikunja.app', GROUPS),
-                    [f"its entitlement keychain-access-groups is {groups!r}, not ['{TEAM}.io.vikunja.app']"])
-        self.assertEqual(signed_errors({**widgets, 'keychain-access-groups': [f'{TEAM}.io.vikunja.app']}, TEAM,
-                                       'io.vikunja.app.widgets', GROUPS),
-                         [f"its entitlement keychain-access-groups is ['{TEAM}.io.vikunja.app'],"
-                          f" not ['{TEAM}.io.vikunja.app.widgets']"])
+                    signed_errors({**self.SIGNED, 'keychain-access-groups': groups}, TEAM, 'com.oniimediaworks.adhdo', GROUPS),
+                    [f"its entitlement keychain-access-groups is {groups!r}, not ['{TEAM}.com.oniimediaworks.adhdo']"])
+        self.assertEqual(signed_errors({**widgets, 'keychain-access-groups': [f'{TEAM}.com.oniimediaworks.adhdo']}, TEAM,
+                                       'com.oniimediaworks.adhdo.widgets', GROUPS),
+                         [f"its entitlement keychain-access-groups is ['{TEAM}.com.oniimediaworks.adhdo'],"
+                          f" not ['{TEAM}.com.oniimediaworks.adhdo.widgets']"])
 
     def test_nothing_but_the_committed_and_the_added_keys(self):
         for extra, error in (
                 ({'aps-environment': 'production'},
                  'it has the entitlement aps-environment, which is neither committed nor added by the export'),
-                ({'com.apple.security.application-groups': ['group.io.vikunja.app', 'group.other']},
-                 "its entitlement com.apple.security.application-groups is ['group.io.vikunja.app', 'group.other'],"
-                 " not ['group.io.vikunja.app']"),
+                ({'com.apple.security.application-groups': ['group.com.oniimediaworks.adhdo', 'group.other']},
+                 "its entitlement com.apple.security.application-groups is ['group.com.oniimediaworks.adhdo', 'group.other'],"
+                 " not ['group.com.oniimediaworks.adhdo']"),
                 ({'beta-reports-active': False}, 'its entitlement beta-reports-active is False, not True'),
                 ({'get-task-allow': 0}, 'its entitlement get-task-allow is 0, not False')):
             with self.subTest(extra):
-                self.assertEqual(signed_errors({**self.SIGNED, **extra}, TEAM, 'io.vikunja.app', GROUPS), [error])
+                self.assertEqual(signed_errors({**self.SIGNED, **extra}, TEAM, 'com.oniimediaworks.adhdo', GROUPS), [error])
 
     def test_the_command(self):
         with tempfile.TemporaryDirectory() as temp:
             path = os.path.join(temp, 'signed.plist')
             with open(path, 'wb') as f:
                 plistlib.dump(self.SIGNED, f)
-            result = run('entitlements', path, TEAM, 'io.vikunja.app', RUNNER_ENTITLEMENTS)
+            result = run('entitlements', path, TEAM, 'com.oniimediaworks.adhdo', RUNNER_ENTITLEMENTS)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout, '')
-            result = run('entitlements', path, TEAM, 'io.vikunja.app.widgets', WIDGETS_ENTITLEMENTS)
+            result = run('entitlements', path, TEAM, 'com.oniimediaworks.adhdo.widgets', WIDGETS_ENTITLEMENTS)
             self.assertEqual(result.returncode, 1)
-            self.assertIn('error: io.vikunja.app.widgets: it is signed for', result.stderr)
+            self.assertIn('error: com.oniimediaworks.adhdo.widgets: it is signed for', result.stderr)
 
 
 class SignatureTest(unittest.TestCase):
@@ -397,28 +397,28 @@ class SignatureTest(unittest.TestCase):
                 f.write(DETAILS)
             with open(leaf, 'wb') as f:
                 f.write(CERTIFICATE)
-            result = run('signature', details, TEAM, 'io.vikunja.app')
+            result = run('signature', details, TEAM, 'com.oniimediaworks.adhdo')
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout, '')
-            result = run('signature', details, TEAM, 'io.vikunja.app', leaf, sha256(CERTIFICATE))
+            result = run('signature', details, TEAM, 'com.oniimediaworks.adhdo', leaf, sha256(CERTIFICATE))
             self.assertEqual(result.returncode, 0, result.stderr)
-            result = run('signature', details, TEAM, 'io.vikunja.app', leaf, sha256(OTHER_CERTIFICATE))
+            result = run('signature', details, TEAM, 'com.oniimediaworks.adhdo', leaf, sha256(OTHER_CERTIFICATE))
             self.assertEqual(result.returncode, 1)
-            self.assertEqual(result.stderr, f'error: io.vikunja.app: its certificate is {sha256(CERTIFICATE)}, not'
+            self.assertEqual(result.stderr, f'error: com.oniimediaworks.adhdo: its certificate is {sha256(CERTIFICATE)}, not'
                                             f' {sha256(OTHER_CERTIFICATE)}\n')
             os.remove(leaf)
-            result = run('signature', details, TEAM, 'io.vikunja.app', leaf, sha256(CERTIFICATE))
+            result = run('signature', details, TEAM, 'com.oniimediaworks.adhdo', leaf, sha256(CERTIFICATE))
             self.assertEqual(result.returncode, 1)
-            self.assertEqual(result.stderr, 'error: io.vikunja.app: it carries no certificate\n')
-            self.assertEqual(run('signature', details, 'lowercase0', 'io.vikunja.app').returncode, 2)
-            self.assertEqual(run('signature', details, TEAM, 'io.vikunja.app', leaf, 'ABC').returncode, 2)
+            self.assertEqual(result.stderr, 'error: com.oniimediaworks.adhdo: it carries no certificate\n')
+            self.assertEqual(run('signature', details, 'lowercase0', 'com.oniimediaworks.adhdo').returncode, 2)
+            self.assertEqual(run('signature', details, TEAM, 'com.oniimediaworks.adhdo', leaf, 'ABC').returncode, 2)
 
 
 class ProductsTest(unittest.TestCase):
     def archive(self, temp, application='Applications/Runner.app', products=('Applications/Runner.app/',)):
         archive = os.path.join(temp, 'Runner.xcarchive')
         os.makedirs(os.path.join(archive, 'Products'))
-        properties = {'CFBundleIdentifier': 'io.vikunja.app'}
+        properties = {'CFBundleIdentifier': 'com.oniimediaworks.adhdo'}
         if application is not None:
             properties['ApplicationPath'] = application
         with open(os.path.join(archive, 'Info.plist'), 'wb') as f:
@@ -508,7 +508,7 @@ class ReleaseLibTest(unittest.TestCase):
         committed = os.path.join(self.temp, 'Runner.entitlements')
         with open(committed, 'w', encoding='utf-8') as f:
             f.write(plist_xml(dict(sorted(two.items(), reverse=True)), sort_keys=False))
-        signed_bundles = [f'Runner.app io.vikunja.app {committed}']
+        signed_bundles = [f'Runner.app com.oniimediaworks.adhdo {committed}']
         result = self.bash('check_ios_archived_entitlements', self.temp, self.work,
                            bundles={'Runner.app': {'entitlements': plist_xml(two)}}, signed_bundles=signed_bundles)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -536,14 +536,14 @@ class ReleaseLibTest(unittest.TestCase):
                          (f'Payload/Runner.app/PlugIns/{self.WIDGETS}/VikunjaWidgets', stat.S_IFREG | 0o755, 'bin')])
         return path
 
-    def distribution(self, bundle_id='io.vikunja.app', **changes):
+    def distribution(self, bundle_id='com.oniimediaworks.adhdo', **changes):
         signed = {'application-identifier': f'{TEAM}.{bundle_id}', 'com.apple.developer.team-identifier': TEAM,
                   'get-task-allow': False, 'beta-reports-active': True, **GROUPS}
-        return {'entitlements': plist_xml(signed), 'details': DETAILS.replace('io.vikunja.app', bundle_id),
+        return {'entitlements': plist_xml(signed), 'details': DETAILS.replace('com.oniimediaworks.adhdo', bundle_id),
                 'leaf': CERTIFICATE.hex(), **changes}
 
     def signed_ipa(self, *certificate, **bundles):
-        bundles = {'Runner.app': self.distribution(), self.WIDGETS: self.distribution('io.vikunja.app.widgets'),
+        bundles = {'Runner.app': self.distribution(), self.WIDGETS: self.distribution('com.oniimediaworks.adhdo.widgets'),
                    **bundles}
         return self.bash('check_ios_ipa_signed', self.ipa(), TEAM, self.work, *certificate, bundles=bundles)
 
@@ -561,13 +561,13 @@ class ReleaseLibTest(unittest.TestCase):
     def test_the_certificate_is_pinned_when_given(self):
         result = self.signed_ipa(sha256(OTHER_CERTIFICATE))
         self.assertEqual(result.returncode, 1)
-        self.assertIn(f'error: io.vikunja.app: its certificate is {sha256(CERTIFICATE)},'
+        self.assertIn(f'error: com.oniimediaworks.adhdo: its certificate is {sha256(CERTIFICATE)},'
                       f' not {sha256(OTHER_CERTIFICATE)}',
                       result.stderr)
-        result = self.signed_ipa(sha256(CERTIFICATE), **{self.WIDGETS: self.distribution('io.vikunja.app.widgets',
+        result = self.signed_ipa(sha256(CERTIFICATE), **{self.WIDGETS: self.distribution('com.oniimediaworks.adhdo.widgets',
                                                                                           leaf=None)})
         self.assertEqual(result.returncode, 1)
-        self.assertIn('error: io.vikunja.app.widgets: it carries no certificate', result.stderr)
+        self.assertIn('error: com.oniimediaworks.adhdo.widgets: it carries no certificate', result.stderr)
 
     @unittest.skipUnless(shutil.which('ditto'), 'ditto runs on macOS only')
     def test_each_bundle_may_carry_its_own_keychain_group(self):
@@ -576,14 +576,14 @@ class ReleaseLibTest(unittest.TestCase):
                 'application-identifier': f'{TEAM}.{bundle_id}', 'keychain-access-groups': groups, **GROUPS}))
 
         result = self.signed_ipa(sha256(CERTIFICATE), **{
-            'Runner.app': narrowed('io.vikunja.app', [f'{TEAM}.io.vikunja.app']),
-            self.WIDGETS: narrowed('io.vikunja.app.widgets', [f'{TEAM}.io.vikunja.app.widgets'])})
+            'Runner.app': narrowed('com.oniimediaworks.adhdo', [f'{TEAM}.com.oniimediaworks.adhdo']),
+            self.WIDGETS: narrowed('com.oniimediaworks.adhdo.widgets', [f'{TEAM}.com.oniimediaworks.adhdo.widgets'])})
         self.assertEqual(result.returncode, 0, result.stderr)
         result = self.signed_ipa(sha256(CERTIFICATE), **{
-            self.WIDGETS: narrowed('io.vikunja.app.widgets', [f'{TEAM}.*', 'com.apple.token'])})
+            self.WIDGETS: narrowed('com.oniimediaworks.adhdo.widgets', [f'{TEAM}.*', 'com.apple.token'])})
         self.assertEqual(result.returncode, 1)
-        self.assertIn(f"error: io.vikunja.app.widgets: its entitlement keychain-access-groups is ['{TEAM}.*',"
-                      f" 'com.apple.token'], not ['{TEAM}.io.vikunja.app.widgets']", result.stderr)
+        self.assertIn(f"error: com.oniimediaworks.adhdo.widgets: its entitlement keychain-access-groups is ['{TEAM}.*',"
+                      f" 'com.apple.token'], not ['{TEAM}.com.oniimediaworks.adhdo.widgets']", result.stderr)
         self.assertNotIn('Verified', result.stdout)
 
     @unittest.skipUnless(shutil.which('ditto'), 'ditto runs on macOS only')
@@ -597,11 +597,11 @@ class ReleaseLibTest(unittest.TestCase):
         for bundles, error in (
                 ({'Runner.app': self.distribution(valid=False)},
                  'error: Runner.app in the IPA has no valid signature:\n  '),
-                ({self.WIDGETS: self.distribution('io.vikunja.app.widgets', details=ADHOC_DETAILS)},
-                 'error: io.vikunja.app.widgets: its TeamIdentifier is not set'),
+                ({self.WIDGETS: self.distribution('com.oniimediaworks.adhdo.widgets', details=ADHOC_DETAILS)},
+                 'error: com.oniimediaworks.adhdo.widgets: its TeamIdentifier is not set'),
                 ({'Runner.app': self.distribution(entitlements=plist_xml({
-                    'application-identifier': f'{TEAM}.io.vikunja.app', 'aps-environment': 'production', **GROUPS}))},
-                 'error: io.vikunja.app: it has the entitlement aps-environment')):
+                    'application-identifier': f'{TEAM}.com.oniimediaworks.adhdo', 'aps-environment': 'production', **GROUPS}))},
+                 'error: com.oniimediaworks.adhdo: it has the entitlement aps-environment')):
             with self.subTest(error):
                 result = self.signed_ipa(sha256(CERTIFICATE), **bundles)
                 self.assertEqual(result.returncode, 1)

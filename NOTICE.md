@@ -14,14 +14,14 @@ Every early commit of this app's history has the same author, named in the commi
 
 ## Name and logo
 
-The name "Vikunja" and the Vikunja logo belong to the Vikunja project and are not licensed under the MIT License. The app's icons derive from `logo.svg` of go-vikunja/vikunja and are used with the project's permission. A fork that distributes its own build uses its own name and logo.
+The name "Vikunja" and the Vikunja logo belong to the Vikunja project and are not licensed under the MIT License. The original upstream app's icons derive from `logo.svg` of go-vikunja/vikunja and are used with the project's permission. A fork that distributes its own build uses its own name and logo.
 
-These files are the logo or derived from it:
+The ADHdo fork uses its own checkmark from the ADHdo server source. The existing native icon slots now contain that mark; upstream store-reference images and history remain upstream material.
 
 | Files | What |
 |---|---|
-| `branding/source/logo.svg` | The logo, copied from go-vikunja/vikunja |
-| `branding/png/*.png` | The icons and store graphics derived from it, and their preview |
+| `branding/source/logo.svg` | ADHdo logo, copied from the owner product source |
+| `branding/png/*.png` | ADHdo native icons and historical upstream reference store graphics |
 | `app/assets/branding/{,2.0x/,3.0x/}logo.png` | The in-app logo |
 | `app/android/app/src/main/res/mipmap-*/ic_launcher.png` | The Android launcher icon |
 | `app/android/app/src/main/res/drawable-*/ic_launcher_{background,foreground,monochrome}.png` | The Android adaptive and themed icon layers |

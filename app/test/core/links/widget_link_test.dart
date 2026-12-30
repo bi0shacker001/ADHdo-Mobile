@@ -96,7 +96,7 @@ void main() {
 
     test('ignores the case of the scheme and the host', () {
       expect(
-        parse('VIKUNJA-IO.Vikunja.APP://Widget/task/7?account=$account'),
+        parse('VIKUNJA-COM.ONIIMEDIAWORKS.ADHDO://Widget/task/7?account=$account'),
         const WidgetTaskLink(accountId: account, taskId: 7),
       );
     });

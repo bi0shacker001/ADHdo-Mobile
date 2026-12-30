@@ -166,6 +166,8 @@ private enum DeviceChannel {
         result(DeviceChannel.backgroundState())
       case "sinceBoot":
         result(DeviceChannel.sinceBoot())
+      case "timeZoneId":
+        result(TimeZone.current.identifier)
       default:
         result(FlutterMethodNotImplemented)
       }

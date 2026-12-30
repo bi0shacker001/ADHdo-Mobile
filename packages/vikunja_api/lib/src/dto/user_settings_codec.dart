@@ -88,6 +88,10 @@ UserSettings userSettingsFrom(
     _ => TaskRelationKind.related,
   },
   taskSupport: TaskSupportProfile.fromWire(frontend['task_support']),
+  effortBudgets: effortBudgetsFromWire(frontend['effort_budgets']),
+  effortBudgetToday: EffortBudgetToday.fromWire(
+    frontend['effort_budget_today'],
+  ),
 );
 
 // The web's getDateWithTime takes only two-digit hours, where the server's

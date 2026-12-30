@@ -26,6 +26,11 @@ enum Capability {
   /// of exactly 1; no version is assumed from the release number.
   taskSupportProfile,
 
+  /// The server selects the day's tasks itself, `GET /api/v2/task-plan`,
+  /// version 1. Needs `/api/v2` and `/info.task_plan_version` of exactly 1;
+  /// no version is assumed from the release number.
+  taskPlan,
+
   /// The server keeps deleted tasks and projects in a trash for 30 days,
   /// with routes to list, restore and delete them for good. Vikunja 2.8.0
   /// and newer, on `/api/v2` only.

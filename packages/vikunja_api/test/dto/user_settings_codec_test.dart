@@ -3,6 +3,35 @@ import 'package:vikunja_api/src/dto/user_settings_codec.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 
 void main() {
+  test('projects the stored effort budgets read-only and typed', () {
+    final settings = parseUserSettings({
+      'frontend_settings': {
+        'effort_budgets': {'0': 1, '1': 5, '9': 2, '2': -1, '3': 1.5},
+        'effort_budget_today': {'date': '2026-03-09', 'budget': 0, 'low': true},
+      },
+    });
+
+    expect(settings.effortBudgets, {0: 1, 1: 5});
+    expect(
+      settings.effortBudgetToday,
+      const EffortBudgetToday(date: '2026-03-09', budget: 0, low: true),
+    );
+  });
+
+  test('absent or invalid effort settings are none', () {
+    for (final frontend in <Map<String, Object?>>[
+      {},
+      {'effort_budgets': 'x', 'effort_budget_today': 4},
+      {
+        'effort_budget_today': {'date': '2026-03-09', 'budget': -1},
+      },
+    ]) {
+      final settings = parseUserSettings({'frontend_settings': frontend});
+      expect(settings.effortBudgets, isEmpty);
+      expect(settings.effortBudgetToday, isNull);
+    }
+  });
+
   test('reads the fields the app uses', () {
     final settings = parseUserSettings({
       'name': '',

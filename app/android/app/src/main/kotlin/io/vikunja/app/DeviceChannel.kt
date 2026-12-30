@@ -52,6 +52,7 @@ internal class DeviceChannel(
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "osVersion" -> result.success(Build.VERSION.RELEASE)
+            "timeZoneId" -> result.success(java.util.TimeZone.getDefault().id)
             "sinceBoot" -> result.success(SystemClock.elapsedRealtime())
             "copySensitive" -> copySensitive(call.argument<String>("text"), result)
             "setSecure" -> setSecure(call.argument<Boolean>("secure"), result)

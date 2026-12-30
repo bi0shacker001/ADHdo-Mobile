@@ -10872,5 +10872,16 @@
         "example": "Pick date…"
       }
     }
-  }
+  },
+  "taskPlanTitle": "План зосередження",
+  "taskPlanSubtitle": "Завдання на сьогодні, вибрані сервером",
+  "taskPlanLoading": "Завантаження плану…",
+  "taskPlanNext": "Наступне завдання",
+  "taskPlanEffort": "Зусилля {effort}",
+  "taskPlanEmpty": "Сервер не вибрав завдань на сьогодні.",
+  "taskPlanDayComplete": "Денний бюджет зусиль досягнуто",
+  "taskPlanDayCompleteBody": "Виконано {done} балів зусиль, що досягає сьогоднішнього бюджету {budget}.",
+  "taskPlanOffline": "Для плану зосередження потрібне підключення до сервера.",
+  "taskPlanFailed": "Не вдалося завантажити план зосередження.",
+  "taskPlanTimeZoneUnavailable": "План недоступний, оскільки пристрій не повідомляє свій часовий пояс."
 }

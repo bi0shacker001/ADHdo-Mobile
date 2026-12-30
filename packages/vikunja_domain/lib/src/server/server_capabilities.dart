@@ -51,6 +51,7 @@ final class ServerCapabilities {
           info.userSettingsMergePatch &&
           info.taskSupportProfileVersion == 1)
         Capability.taskSupportProfile,
+      if (hasV2 && info.taskPlanVersion == 1) Capability.taskPlan,
       if (hasV2 && atLeast(2, 8)) Capability.trash,
       if (hasV2 && (atLeast(2, 9) || version == null))
         Capability.askBeforeAccessLoss,

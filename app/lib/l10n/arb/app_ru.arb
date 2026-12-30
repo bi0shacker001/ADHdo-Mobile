@@ -10973,5 +10973,16 @@
         "example": "Pick date…"
       }
     }
-  }
+  },
+  "taskPlanTitle": "План сосредоточения",
+  "taskPlanSubtitle": "Задачи на сегодня, выбранные сервером",
+  "taskPlanLoading": "Загрузка плана…",
+  "taskPlanNext": "Следующая задача",
+  "taskPlanEffort": "Усилие {effort}",
+  "taskPlanEmpty": "Сервер не выбрал задач на сегодня.",
+  "taskPlanDayComplete": "Дневной бюджет усилий достигнут",
+  "taskPlanDayCompleteBody": "Выполнено {done} баллов усилий, что достигает сегодняшнего бюджета {budget}.",
+  "taskPlanOffline": "Для плана сосредоточения требуется подключение к серверу.",
+  "taskPlanFailed": "Не удалось загрузить план сосредоточения.",
+  "taskPlanTimeZoneUnavailable": "План недоступен, поскольку устройство не сообщает свой часовой пояс."
 }

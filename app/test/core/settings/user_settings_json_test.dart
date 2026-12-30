@@ -35,6 +35,25 @@ void main() {
     );
   });
 
+  test(
+    'the effort budgets live in the same cache, invalid entries dropped',
+    () {
+      const settings = UserSettings(
+        effortBudgets: {0: 1, 6: 0},
+        effortBudgetToday: EffortBudgetToday(date: '2026-03-09', budget: 4),
+      );
+
+      expect(decodeUserSettings(encodeUserSettings(settings)), settings);
+      expect(
+        decodeUserSettings(
+          '{"effort_budgets":{"1":2,"x":3,"2":-1},'
+          '"effort_budget_today":{"date":"bad","budget":1}}',
+        ),
+        const UserSettings(effortBudgets: {1: 2}),
+      );
+    },
+  );
+
   test('the task support profile lives in the same cache, and an '
       'unsupported stored schema reads as unconfigured', () {
     const settings = UserSettings(

@@ -52,6 +52,13 @@ final class ServerConnection {
       capabilities.has(Capability.userSettingsMergePatch) &&
       capabilities.has(Capability.taskSupportProfile);
 
+  /// Whether the server-selected task plan can be read: `/api/v2` and its
+  /// own plan version 1, exactly.
+  bool get supportsTaskPlan =>
+      preferredApiVersion == ApiVersion.v2 &&
+      info.taskPlanVersion == 1 &&
+      capabilities.has(Capability.taskPlan);
+
   Uri apiBaseUri(ApiVersion version) =>
       rootUri.replace(path: '${rootUri.path}/api/${version.pathSegment}');
 }

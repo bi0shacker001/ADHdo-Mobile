@@ -1,4 +1,5 @@
 import 'package:meta/meta.dart';
+import 'package:vikunja_domain/src/account/effort_budget.dart';
 import 'package:vikunja_domain/src/account/task_support_profile.dart';
 import 'package:vikunja_domain/src/project/project_view.dart';
 import 'package:vikunja_domain/src/task/task_relation_kind.dart';
@@ -149,6 +150,8 @@ final class UserSettings {
     this.defaultDueTime,
     this.defaultTaskRelationType = TaskRelationKind.related,
     this.taskSupport,
+    this.effortBudgets = const {},
+    this.effortBudgetToday,
   });
 
   static const defaultOverdueTasksRemindersTime = ClockTime(9, 0);
@@ -211,6 +214,14 @@ final class UserSettings {
   /// schema this version does not read.
   final TaskSupportProfile? taskSupport;
 
+  /// `frontend_settings.effort_budgets`: the valid budgets by weekday,
+  /// Sunday 0; read only, a day without one has the default of 3.
+  final Map<int, int> effortBudgets;
+
+  /// `frontend_settings.effort_budget_today`; null when absent or invalid.
+  /// Read only.
+  final EffortBudgetToday? effortBudgetToday;
+
   /// The lowest priority a task row shows; the web reads an unset value
   /// as medium.
   int get effectiveMinimumPriority => minimumPriority > 0 ? minimumPriority : 2;
@@ -241,6 +252,8 @@ final class UserSettings {
     Object? defaultDueTime = _unset,
     TaskRelationKind? defaultTaskRelationType,
     Object? taskSupport = _unset,
+    Map<int, int>? effortBudgets,
+    Object? effortBudgetToday = _unset,
   }) => UserSettings(
     name: name ?? this.name,
     emailRemindersEnabled: emailRemindersEnabled ?? this.emailRemindersEnabled,
@@ -271,6 +284,8 @@ final class UserSettings {
     defaultTaskRelationType:
         defaultTaskRelationType ?? this.defaultTaskRelationType,
     taskSupport: _or(taskSupport, this.taskSupport),
+    effortBudgets: effortBudgets ?? this.effortBudgets,
+    effortBudgetToday: _or(effortBudgetToday, this.effortBudgetToday),
   );
 
   static T? _or<T>(Object? given, T? current) =>
@@ -303,7 +318,9 @@ final class UserSettings {
       other.defaultViewKind == defaultViewKind &&
       other.defaultDueTime == defaultDueTime &&
       other.defaultTaskRelationType == defaultTaskRelationType &&
-      other.taskSupport == taskSupport;
+      other.taskSupport == taskSupport &&
+      _sameBudgets(other.effortBudgets, effortBudgets) &&
+      other.effortBudgetToday == effortBudgetToday;
 
   @override
   int get hashCode => Object.hashAll([
@@ -329,7 +346,16 @@ final class UserSettings {
     defaultDueTime,
     defaultTaskRelationType,
     taskSupport,
+    Object.hashAll([
+      for (final day in effortBudgets.keys.toList()..sort())
+        Object.hash(day, effortBudgets[day]),
+    ]),
+    effortBudgetToday,
   ]);
+
+  static bool _sameBudgets(Map<int, int> a, Map<int, int> b) =>
+      a.length == b.length &&
+      a.entries.every((entry) => b[entry.key] == entry.value);
 
   static bool _sameDurations(List<Duration> a, List<Duration> b) {
     if (a.length != b.length) return false;

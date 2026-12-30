@@ -239,5 +239,23 @@ ServerConnection taskSupportServer({
   apiVersions,
 );
 
+/// An ADHdo server whose /info reports `task_plan_version` [planVersion].
+ServerConnection taskPlanServer({
+  String root = 'https://tasks.example.org/vikunja',
+  int? planVersion = 1,
+  Set<ApiVersion> apiVersions = const {ApiVersion.v1, ApiVersion.v2},
+}) => _connect(
+  root,
+  ServerInfo(
+    version: ServerVersion.tryParse('0.1.0'),
+    rawVersion: '0.1.0',
+    userSettingsMergePatch: true,
+    taskSupportProfileVersion: 1,
+    taskPlanVersion: planVersion,
+    auth: const AuthMethods(localEnabled: true),
+  ),
+  apiVersions,
+);
+
 ServerConnection insecureServer({String root = 'http://192.168.1.20:3456'}) =>
     _connect(root, _info(version: 'v2.4.0'), {ApiVersion.v1, ApiVersion.v2});

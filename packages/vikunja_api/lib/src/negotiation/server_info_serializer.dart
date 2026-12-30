@@ -62,6 +62,7 @@ Map<String, Object?> serverInfoToJson(ServerInfo info) => {
   if (info.oauthRefreshCodedRefusals) 'oauth_refresh_coded_refusals': true,
   if (info.userSettingsMergePatch) 'user_settings_merge_patch': true,
   'task_support_profile_version': ?info.taskSupportProfileVersion,
+  'task_plan_version': ?info.taskPlanVersion,
 };
 
 String _uri(Uri? uri) => uri?.toString() ?? '';

@@ -10992,5 +10992,16 @@
         "example": "Pick date…"
       }
     }
-  }
+  },
+  "taskPlanTitle": "Fokusplan",
+  "taskPlanSubtitle": "Heute vom Server ausgewählt",
+  "taskPlanLoading": "Plan wird geladen…",
+  "taskPlanNext": "Als Nächstes",
+  "taskPlanEffort": "Aufwand {effort}",
+  "taskPlanEmpty": "Dein Server hat für heute keine Aufgaben ausgewählt.",
+  "taskPlanDayComplete": "Heutiges Aufwandsbudget erreicht",
+  "taskPlanDayCompleteBody": "Du hast {done} Aufwandspunkte erledigt und damit dein heutiges Budget von {budget} erreicht.",
+  "taskPlanOffline": "Der Fokusplan benötigt eine Verbindung zu deinem Server.",
+  "taskPlanFailed": "Der Fokusplan konnte nicht geladen werden.",
+  "taskPlanTimeZoneUnavailable": "Der Fokusplan ist nicht verfügbar, weil dieses Gerät seine Zeitzone nicht angibt."
 }

@@ -1,0 +1,273 @@
+import 'dart:async';
+
+import 'package:flutter/semantics.dart' show SemanticsAction;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:timezone/timezone.dart' as tz;
+import 'package:vikunja_api/vikunja_api.dart';
+import 'package:vikunja_domain/vikunja_domain.dart';
+import 'package:vikunja_mobile/core/filters/filter_zone.dart';
+import 'package:vikunja_mobile/core/platform/device_time_zone.dart';
+import 'package:vikunja_mobile/features/overview/application/task_plan_provider.dart';
+import 'package:vikunja_mobile/features/overview/presentation/task_plan_entry.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_row.dart';
+
+import '../../helpers/pump_app.dart';
+import '../../helpers/sample_data.dart';
+import '../../helpers/server_connections.dart';
+import '../../helpers/sync_fakes.dart';
+
+TaskPlanItem _item(int id, String title, {int effort = 2}) => TaskPlanItem(
+  id: id,
+  projectId: 1,
+  title: title,
+  effort: effort,
+  recommendedAt: DateTime.utc(2026),
+  skipUntil: DateTime.utc(2026),
+  claimable: true,
+  sharedToday: false,
+);
+
+final class _Port implements TaskPlanPort {
+  _Port(this.answer);
+
+  Future<TaskPlan> Function() answer;
+  var calls = 0;
+
+  @override
+  Future<TaskPlan> read({required int budget, required String timezone}) {
+    calls++;
+    return answer();
+  }
+}
+
+TaskPlan _plan({List<TaskPlanItem>? selected, int done = 0}) => TaskPlan(
+  selected:
+      selected ?? [_item(2, 'Call mum'), _item(3, 'Write report', effort: 5)],
+  conflicts: const [],
+  unfit: [_item(4, 'Hidden unfit')],
+  used: 2,
+  doneToday: done,
+);
+
+void main() {
+  final now = DateTime(2026, 10, 10, 12);
+  late SyncFakes data;
+
+  setUpAll(ensureTimeZones);
+
+  setUp(() {
+    data = SyncFakes(now: now);
+    data.projects.all = [sampleProject(id: 1, title: 'Work')];
+    data.tasks.all = [
+      sampleTask(id: 1, title: 'Pay the bill'),
+      sampleTask(id: 2, title: 'Call mum'),
+      sampleTask(id: 3, title: 'Write report'),
+    ];
+  });
+
+  Future<void> pump(
+    WidgetTester tester, {
+    required _Port port,
+    ServerConnection? connection,
+    TaskSupportProfile? profile = const TaskSupportProfile(),
+    Future<tz.Location?> Function()? zone,
+  }) async {
+    usePhoneSurface(tester, logicalSize: const Size(360, 1800));
+    data.shared.settings = UserSettings(taskSupport: profile);
+    await pumpSignedInApp(
+      tester,
+      sync: data,
+      now: now,
+      connection: connection ?? taskPlanServer(),
+      overrides: [
+        taskPlanPortProvider.overrideWith((ref, accountId) => port),
+        deviceTimeZoneReaderProvider.overrideWithValue(
+          zone ?? () async => tz.getLocation('Europe/Berlin'),
+        ),
+      ],
+    );
+  }
+
+  Future<void> open(WidgetTester tester) async {
+    await tester.tap(find.text(en.taskPlanTitle));
+    await tester.pumpAndSettle();
+  }
+
+  group('the regular Overview stays alone', () {
+    testWidgets('without a configured profile', (tester) async {
+      final port = _Port(() async => _plan());
+      await pump(tester, port: port, profile: null);
+
+      expect(find.byType(TaskPlanEntry), findsOneWidget);
+      expect(find.text(en.taskPlanTitle), findsNothing);
+      expect(find.byType(TaskRow), findsWidgets);
+      expect(port.calls, 0);
+    });
+
+    for (final (name, connection) in [
+      ('no plan version', taskPlanServer(planVersion: null)),
+      ('plan version 2', taskPlanServer(planVersion: 2)),
+      ('no /api/v2', taskPlanServer(apiVersions: const {ApiVersion.v1})),
+    ]) {
+      testWidgets('on a server with $name', (tester) async {
+        final port = _Port(() async => _plan());
+        await pump(tester, port: port, connection: connection);
+
+        expect(find.text(en.taskPlanTitle), findsNothing);
+        expect(find.byType(TaskRow), findsWidgets);
+        expect(port.calls, 0);
+      });
+    }
+  });
+
+  testWidgets('is closed and reads nothing until opened; the entry is a '
+      'header whose expanded state is announced', (tester) async {
+    final handle = tester.ensureSemantics();
+    final port = _Port(() async => _plan());
+    await pump(tester, port: port);
+
+    expect(find.text(en.taskPlanTitle), findsOneWidget);
+    expect(port.calls, 0);
+    expect(find.semantics.byLabel(RegExp(en.taskPlanTitle)), findsWidgets);
+    expect(find.semantics.byAction(SemanticsAction.tap), findsWidgets);
+
+    await open(tester);
+
+    expect(port.calls, 1);
+    addTearDown(handle.dispose);
+  });
+
+  testWidgets('next shows the first selected task only, with effort', (
+    tester,
+  ) async {
+    await pump(tester, port: _Port(() async => _plan()));
+    await open(tester);
+
+    expect(find.text('Call mum'), findsWidgets);
+    expect(
+      find.text('${en.taskPlanNext} · ${en.taskPlanEffort(2)}'),
+      findsOneWidget,
+    );
+    expect(find.text('Hidden unfit'), findsNothing);
+    // The regular tasks stay below the plan.
+    expect(find.byType(TaskRow), findsWidgets);
+  });
+
+  testWidgets('checklist shows every selected task in the server order, and '
+      'no effort when the profile hides it', (tester) async {
+    await pump(
+      tester,
+      port: _Port(() async => _plan()),
+      profile: const TaskSupportProfile(
+        presentation: TaskSupportPresentation.checklist,
+        showEffort: false,
+      ),
+    );
+    await open(tester);
+
+    final tiles = tester
+        .widgetList<ListTile>(
+          find.descendant(
+            of: find.byType(TaskPlanEntry),
+            matching: find.byType(ListTile),
+          ),
+        )
+        .toList();
+    expect(
+      [for (final tile in tiles.skip(1)) (tile.title! as Text).data],
+      ['Call mum', 'Write report'],
+    );
+    expect(find.textContaining(en.taskPlanEffort(2)), findsNothing);
+    expect(find.byType(Checkbox), findsNothing);
+  });
+
+  testWidgets('a selected title opens the existing task details by id', (
+    tester,
+  ) async {
+    await pump(tester, port: _Port(() async => _plan()));
+    await open(tester);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(TaskPlanEntry),
+        matching: find.text('Call mum'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TaskDetailSheet), findsOneWidget);
+  });
+
+  testWidgets('says the day is complete only when something was done and '
+      'the budget is reached', (tester) async {
+    await pump(tester, port: _Port(() async => _plan(done: 3)));
+    await open(tester);
+
+    expect(find.text(en.taskPlanDayComplete), findsOneWidget);
+    expect(find.text(en.taskPlanDayCompleteBody(3, 3)), findsOneWidget);
+  });
+
+  testWidgets('an empty selection is said, not hidden', (tester) async {
+    await pump(tester, port: _Port(() async => _plan(selected: [])));
+    await open(tester);
+
+    expect(find.text(en.taskPlanEmpty), findsOneWidget);
+  });
+
+  testWidgets('an unknown device zone is said and nothing is requested', (
+    tester,
+  ) async {
+    final port = _Port(() async => _plan());
+    await pump(tester, port: port, zone: () async => null);
+    await open(tester);
+
+    expect(find.text(en.taskPlanTimeZoneUnavailable), findsOneWidget);
+    expect(port.calls, 0);
+  });
+
+  testWidgets('offline says so, shows no earlier plan and retries', (
+    tester,
+  ) async {
+    final port = _Port(
+      () async => throw const NetworkFailure(NetworkProblem.unreachable),
+    );
+    await pump(tester, port: port);
+    await open(tester);
+
+    expect(find.text(en.taskPlanOffline), findsOneWidget);
+    expect(find.text('Call mum'), findsNothing);
+
+    port.answer = () async => _plan();
+    await tester.tap(find.text(en.retry));
+    await tester.pumpAndSettle();
+
+    expect(find.text(en.taskPlanOffline), findsNothing);
+    expect(find.text('Call mum'), findsWidgets);
+  });
+
+  testWidgets('a malformed answer is a failure, not an empty plan', (
+    tester,
+  ) async {
+    final port = _Port(() async => throw const UnexpectedResponse(200));
+    await pump(tester, port: port);
+    await open(tester);
+
+    expect(find.text(en.taskPlanFailed), findsOneWidget);
+    expect(find.text(en.taskPlanEmpty), findsNothing);
+  });
+
+  testWidgets('shows loading while the plan is read', (tester) async {
+    final completer = Completer<TaskPlan>();
+    await pump(tester, port: _Port(() => completer.future));
+    await tester.tap(find.text(en.taskPlanTitle));
+    await tester.pump();
+
+    expect(find.byType(LinearProgressIndicator), findsWidgets);
+
+    completer.complete(_plan());
+    await tester.pumpAndSettle();
+    expect(find.text('Call mum'), findsWidgets);
+  });
+}

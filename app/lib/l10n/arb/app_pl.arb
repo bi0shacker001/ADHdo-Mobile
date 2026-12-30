@@ -8924,5 +8924,16 @@
   "privacyNotificationContentHiddenSubtitleAndroid": "Powiadomienia zobaczysz dopiero po odblokowaniu urządzenia",
   "@privacyNotificationContentHiddenSubtitleAndroid": {
     "description": "Android only, under the Hide on the lock screen choice: Android leaves such notifications off the secure lock screen entirely, without a placeholder."
-  }
+  },
+  "taskPlanTitle": "Plan skupienia",
+  "taskPlanSubtitle": "Zadania wybrane dziś przez serwer",
+  "taskPlanLoading": "Ładowanie planu…",
+  "taskPlanNext": "Następne",
+  "taskPlanEffort": "Wysiłek {effort}",
+  "taskPlanEmpty": "Serwer nie wybrał żadnych zadań na dziś.",
+  "taskPlanDayComplete": "Osiągnięto dzisiejszy budżet wysiłku",
+  "taskPlanDayCompleteBody": "Ukończono {done} punktów wysiłku, osiągając dzisiejszy budżet {budget}.",
+  "taskPlanOffline": "Plan skupienia wymaga połączenia z serwerem.",
+  "taskPlanFailed": "Nie udało się wczytać planu skupienia.",
+  "taskPlanTimeZoneUnavailable": "Plan skupienia jest niedostępny, ponieważ urządzenie nie podaje swojej strefy czasowej."
 }

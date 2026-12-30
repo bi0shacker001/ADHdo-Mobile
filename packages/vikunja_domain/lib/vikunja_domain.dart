@@ -1,5 +1,6 @@
 export 'src/account/account.dart';
 export 'src/account/avatar_provider.dart';
+export 'src/account/effort_budget.dart';
 export 'src/account/invite_preview.dart';
 export 'src/account/task_support_profile.dart';
 export 'src/account/token_set.dart';
@@ -53,6 +54,7 @@ export 'src/task/task_attachment.dart';
 export 'src/task/task_changes.dart';
 export 'src/task/task_comment.dart';
 export 'src/task/task_details.dart';
+export 'src/task/task_plan.dart';
 export 'src/task/task_relation_kind.dart';
 export 'src/task/task_reminder.dart';
 export 'src/team/team.dart';

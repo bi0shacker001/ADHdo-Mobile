@@ -16,7 +16,9 @@ import 'package:vikunja_mobile/features/common/presentation/list_note.dart';
 import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 import 'package:vikunja_mobile/features/overview/application/due_date_groups.dart';
 import 'package:vikunja_mobile/features/overview/application/overview_tasks_provider.dart';
+import 'package:vikunja_mobile/features/overview/application/task_plan_provider.dart';
 import 'package:vikunja_mobile/features/overview/presentation/overview_header.dart';
+import 'package:vikunja_mobile/features/overview/presentation/task_plan_entry.dart';
 import 'package:vikunja_mobile/features/projects/application/projects_provider.dart';
 import 'package:vikunja_mobile/features/smart_lists/presentation/due_sections_list.dart';
 import 'package:vikunja_mobile/features/sync/application/offline_state.dart';
@@ -60,8 +62,11 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen>
 
   // One sync run brings the project titles and the filter's tasks along.
   @override
-  Future<void>? startRefresh() =>
-      ref.read(taskRepositoryProvider)?.refreshOpenTasks();
+  Future<void>? startRefresh() {
+    // The plan is read again with the tasks, never kept from before.
+    ref.invalidate(taskPlanProvider);
+    return ref.read(taskRepositoryProvider)?.refreshOpenTasks();
+  }
 
   // Keeps the header, and the focus in it, between the loading and the
   // list states.
@@ -260,6 +265,7 @@ class _TaskSections extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         this.header,
+        const TaskPlanEntry(),
         if (notes != null) ...[const SizedBox(height: 16), notes],
       ],
     );

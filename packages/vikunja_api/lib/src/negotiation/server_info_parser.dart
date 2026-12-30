@@ -80,6 +80,10 @@ ServerInfo parseServerInfo(Map<String, Object?> json, {Uri? serverRoot}) {
       final int version => version,
       _ => null,
     },
+    taskPlanVersion: switch (json['task_plan_version']) {
+      final int version => version,
+      _ => null,
+    },
   );
 }
 

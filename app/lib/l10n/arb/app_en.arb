@@ -11007,5 +11007,65 @@
         "example": "Pick date…"
       }
     }
+  },
+  "taskPlanTitle": "Focus plan",
+  "@taskPlanTitle": {
+    "description": "Title of the Overview entry that shows the tasks the server selected for today, shown when the ADHdo Home settings are configured."
+  },
+  "taskPlanSubtitle": "Chosen by your server for today",
+  "@taskPlanSubtitle": {
+    "description": "Subtitle of the focus plan entry on the Overview."
+  },
+  "taskPlanLoading": "Loading your plan…",
+  "@taskPlanLoading": {
+    "description": "While the server's task plan is read, also the screen reader label of its progress bar."
+  },
+  "taskPlanNext": "Next",
+  "@taskPlanNext": {
+    "description": "Label above the first task of the server's plan."
+  },
+  "taskPlanEffort": "Effort {effort}",
+  "@taskPlanEffort": {
+    "description": "A planned task's effort, shown only when the ADHdo Home settings show effort; effort is the whole number, for example 3.",
+    "placeholders": {
+      "effort": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "taskPlanEmpty": "Your server selected no tasks for today.",
+  "@taskPlanEmpty": {
+    "description": "In the focus plan when the server's answer selects no task and the day is not complete."
+  },
+  "taskPlanDayComplete": "Today’s effort budget reached",
+  "@taskPlanDayComplete": {
+    "description": "In the focus plan when what was done today reaches today's budget."
+  },
+  "taskPlanDayCompleteBody": "You completed {done} effort points, reaching today's budget of {budget}.",
+  "@taskPlanDayCompleteBody": {
+    "description": "Under Day complete; done is the amount the server counts as done today and budget today's budget, for example 3 and 3.",
+    "placeholders": {
+      "done": {
+        "type": "int",
+        "example": "3"
+      },
+      "budget": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "taskPlanOffline": "The focus plan needs a connection to your server.",
+  "@taskPlanOffline": {
+    "description": "In the focus plan when the server cannot be reached; no earlier plan is shown."
+  },
+  "taskPlanFailed": "The focus plan could not be loaded.",
+  "@taskPlanFailed": {
+    "description": "In the focus plan when the server's answer failed or was not a plan."
+  },
+  "taskPlanTimeZoneUnavailable": "The focus plan is unavailable because this device does not tell its time zone.",
+  "@taskPlanTimeZoneUnavailable": {
+    "description": "In the focus plan when the device's exact time zone cannot be read, so no plan is asked for."
   }
 }

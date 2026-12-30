@@ -321,6 +321,34 @@ void main() {
     }
   });
 
+  test('task_plan_version is an exact integer and round-trips', () {
+    final info = parseServerInfo(const {
+      'version': '0.1.0',
+      'task_plan_version': 1,
+    });
+
+    expect(info.taskPlanVersion, 1);
+    final stored = serverInfoToJson(info);
+    expect(stored['task_plan_version'], 1);
+    expect(parseServerInfo(stored).taskPlanVersion, 1);
+  });
+
+  test('a missing or mistyped task_plan_version is null', () {
+    for (final extra in <Map<String, Object?>>[
+      {},
+      {'task_plan_version': '1'},
+      {'task_plan_version': 1.0},
+      {'task_plan_version': 1.5},
+      {'task_plan_version': true},
+      {'task_plan_version': null},
+    ]) {
+      final info = parseServerInfo({'version': '0.1.0', ...extra});
+
+      expect(info.taskPlanVersion, isNull, reason: '$extra');
+      expect(serverInfoToJson(info).containsKey('task_plan_version'), isFalse);
+    }
+  });
+
   test('an unreadable version string stays as reported', () {
     final info = parseServerInfo(const {'version': 'custom-build'});
 

@@ -35,6 +35,7 @@ final class ServerInfo {
     this.oauthRefreshCodedRefusals = false,
     this.userSettingsMergePatch = false,
     this.taskSupportProfileVersion,
+    this.taskPlanVersion,
   });
 
   /// Null when the server reported a version string we cannot interpret.
@@ -94,6 +95,10 @@ final class ServerInfo {
   /// profile the server keeps in `frontend_settings.task_support`. Null
   /// when absent or not an integer.
   final int? taskSupportProfileVersion;
+
+  /// `task_plan_version`: the version of the server-selected task plan,
+  /// `GET /api/v2/task-plan`. Null when absent or not an integer.
+  final int? taskPlanVersion;
 }
 
 @immutable

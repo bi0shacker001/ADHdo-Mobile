@@ -62,5 +62,16 @@
       }
     }
   },
-  "overviewVikunjaVersionUnknown": "Vikunja, tuntematon versio"
+  "overviewVikunjaVersionUnknown": "Vikunja, tuntematon versio",
+  "taskPlanTitle": "Keskittymissuunnitelma",
+  "taskPlanSubtitle": "Palvelimesi valitsemat tehtävät tälle päivälle",
+  "taskPlanLoading": "Ladataan suunnitelmaa…",
+  "taskPlanNext": "Seuraavaksi",
+  "taskPlanEffort": "Vaiva {effort}",
+  "taskPlanEmpty": "Palvelimesi ei valinnut tehtäviä tälle päivälle.",
+  "taskPlanDayComplete": "Päivän vaivabudjetti saavutettu",
+  "taskPlanDayCompleteBody": "Olet suorittanut {done} vaivapistettä ja saavuttanut päivän budjetin {budget}.",
+  "taskPlanOffline": "Keskittymissuunnitelma tarvitsee yhteyden palvelimeesi.",
+  "taskPlanFailed": "Keskittymissuunnitelmaa ei voitu ladata.",
+  "taskPlanTimeZoneUnavailable": "Keskittymissuunnitelma ei ole käytettävissä, koska laite ei ilmoita aikavyöhykettään."
 }

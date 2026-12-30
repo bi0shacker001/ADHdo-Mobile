@@ -303,6 +303,10 @@
   },
   "legalOpenFailed": "The link could not be opened.",
   "continueToSignIn": "Continue to sign-in",
+  "signInPrivately": "Sign in privately",
+  "@signInPrivately": {
+    "description": "Optional button under \"Continue to sign-in\" on a server that supports it. Opens the server's sign-in page without the browser's existing sessions, so the user signs in from scratch."
+  },
   "useDifferentServer": "Use a different server",
   "signInWaiting": "Waiting for sign-in…",
   "@signInWaiting": {

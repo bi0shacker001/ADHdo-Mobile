@@ -298,11 +298,17 @@ final class FakeWebAuthenticator implements WebAuthenticator {
   WebAuthenticationHandler handler;
   final List<Uri> urls = [];
   final List<String> schemes = [];
+  final List<bool> ephemeral = [];
 
   @override
-  Future<Uri?> authenticate(Uri url, {required String callbackUrlScheme}) {
+  Future<Uri?> authenticate(
+    Uri url, {
+    required String callbackUrlScheme,
+    bool preferEphemeral = true,
+  }) {
     urls.add(url);
     schemes.add(callbackUrlScheme);
+    ephemeral.add(preferEphemeral);
     return handler(url, callbackUrlScheme);
   }
 }

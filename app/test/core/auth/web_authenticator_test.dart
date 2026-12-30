@@ -48,6 +48,22 @@ void main() {
     );
   });
 
+  test('opens an ordinary system browser when requested', () async {
+    answer = (_) async =>
+        '$oauthCallbackScheme://oauth/callback?code=c&state=s';
+    await const FlutterWebAuthenticator().authenticate(
+      url,
+      callbackUrlScheme: oauthCallbackScheme,
+      preferEphemeral: false,
+    );
+    final call = calls.singleWhere((call) => call.method == 'authenticate');
+    final arguments = call.arguments as Map<Object?, Object?>;
+    expect(
+      (arguments['options']! as Map<Object?, Object?>)['preferEphemeral'],
+      isFalse,
+    );
+  });
+
   test('closing the sheet returns null', () async {
     answer = (_) async => throw PlatformException(code: 'CANCELED');
 

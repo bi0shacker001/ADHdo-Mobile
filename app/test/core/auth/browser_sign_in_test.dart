@@ -103,6 +103,7 @@ void main() {
     expect(fakes.webAuthenticator.schemes, [
       'vikunja-com.oniimediaworks.adhdo',
     ]);
+    expect(fakes.webAuthenticator.ephemeral, [true]);
     expect(fakes.tokenGateway.exchangedCodes, ['auth-code']);
     expect(
       fakes.tokenGateway.exchangeRequests.single.state,
@@ -195,6 +196,61 @@ void main() {
       expect(fakes.tokenGateway.exchangedCodes, isEmpty);
       expect((await fakes.registry.load()).accounts, isEmpty);
     });
+  }
+
+  for (final privately in [false, true]) {
+    test('issuer-aware sign-in respects private=$privately', () async {
+      final issuer = '${connection.rootUri}/';
+      final adhdo = adhdoServer010(
+        root: connection.rootUri.toString(),
+        issuer: issuer,
+      );
+      fakes.webAuthenticator.handler = (url, _) async =>
+          appOAuthClient.redirectUri.replace(
+            queryParameters: {
+              'code': 'issuer-code',
+              'state': url.queryParameters['state'],
+              'iss': issuer,
+            },
+          );
+      fakes.tokenGateway.onExchange = (_) async =>
+          issueTokens(issuedAt: now, userId: _alice.id);
+
+      final entry = await signIn.signIn(adhdo, privately: privately);
+      expect(entry, isNotNull);
+      expect(fakes.webAuthenticator.ephemeral, [privately]);
+      expect(fakes.tokenGateway.exchangedCodes, ['issuer-code']);
+    });
+  }
+
+  for (final issuer in [null, 'https://wrong.example.org/']) {
+    test(
+      'rejects missing/wrong callback issuer before token exchange: $issuer',
+      () async {
+        final adhdo = adhdoServer010(root: connection.rootUri.toString());
+        fakes.webAuthenticator.handler = (url, _) async =>
+            appOAuthClient.redirectUri.replace(
+              queryParameters: {
+                'code': 'untrusted',
+                'state': url.queryParameters['state'],
+                if (issuer != null) 'iss': issuer,
+              },
+            );
+        await expectLater(
+          signIn.signIn(adhdo),
+          throwsA(
+            isA<AuthorizationCallbackException>().having(
+              (e) => e.problem,
+              'problem',
+              AuthorizationCallbackProblem.issuerMismatch,
+            ),
+          ),
+        );
+        expect(fakes.webAuthenticator.ephemeral, [false]);
+        expect(fakes.tokenGateway.exchangedCodes, isEmpty);
+        expect((await fakes.registry.load()).accounts, isEmpty);
+      },
+    );
   }
 
   test('a failed code exchange stores nothing', () async {

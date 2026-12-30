@@ -190,6 +190,24 @@ ServerConnection v1OnlyServer291({
   String root = 'https://vikunja.example.com',
 }) => _connect(root, _info(version: 'v2.9.1'), {ApiVersion.v1});
 
+/// ADHdo 0.1.0 as its /info reports it: the issuer of its canonical https
+/// public URL and coded refresh refusals. [issuer] defaults to [root].
+ServerConnection adhdoServer010({
+  String root = 'https://tasks.example.org',
+  String? issuer,
+  Uri? frontendUrl,
+}) {
+  final info = ServerInfo(
+    version: ServerVersion.tryParse('0.1.0'),
+    rawVersion: '0.1.0',
+    frontendUrl: frontendUrl,
+    auth: const AuthMethods(localEnabled: true),
+    oauthIssuer: issuer ?? root,
+    oauthRefreshCodedRefusals: true,
+  );
+  return _connect(root, info, {ApiVersion.v1, ApiVersion.v2});
+}
+
 ServerConnection unknownVersionServer({
   String root = 'https://fork.example.com',
   String version = 'custom-2024',

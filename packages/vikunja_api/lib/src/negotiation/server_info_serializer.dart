@@ -58,6 +58,8 @@ Map<String, Object?> serverInfoToJson(ServerInfo info) => {
   'allow_icon_changes': info.allowIconChanges,
   'enabled_pro_features': [...info.enabledProFeatures],
   'concurrent_writes': ?info.concurrentWrites,
+  'oauth_issuer': ?info.oauthIssuer,
+  if (info.oauthRefreshCodedRefusals) 'oauth_refresh_coded_refusals': true,
 };
 
 String _uri(Uri? uri) => uri?.toString() ?? '';

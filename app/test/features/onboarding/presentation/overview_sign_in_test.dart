@@ -44,6 +44,7 @@ void main() {
 
   testWidgets('signing in opens the home screen as that user', (tester) async {
     await pumpServerOverview(tester, fullServer270(), auth: auth);
+    expect(find.text(en.signInPrivately), findsNothing);
 
     await tester.tap(_continueButton);
     await tester.pumpAndSettle();
@@ -59,6 +60,24 @@ void main() {
     expect(auth.webAuthenticator.schemes, [oauthCallbackScheme]);
     final accounts = containerOf(tester).read(accountsProvider).value;
     expect(accounts?.activeAccount?.account.userId, 7);
+  });
+
+  testWidgets('issuer-aware overview offers shared and private sign-in', (
+    tester,
+  ) async {
+    auth.webAuthenticator.handler = (_, _) async => null;
+    await pumpServerOverview(tester, adhdoServer010(), auth: auth);
+    final privateButton = find.widgetWithText(TextButton, en.signInPrivately);
+    expect(privateButton, findsOneWidget);
+
+    await tester.tap(privateButton);
+    await tester.pumpAndSettle();
+    expect(auth.webAuthenticator.ephemeral, [true]);
+
+    await tester.tap(_continueButton);
+    await tester.pumpAndSettle();
+    expect(auth.webAuthenticator.ephemeral, [true, false]);
+    expect(auth.tokenGateway.exchangedCodes, isEmpty);
   });
 
   testWidgets('the button shows progress while the browser is open', (

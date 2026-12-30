@@ -104,10 +104,11 @@ class SignInController extends _$SignInController {
   var _settles = 0;
 
   /// [confirm] is asked before the browser opens, while the state is still
-  /// idle.
+  /// idle. [privately] keeps the browser's own session out of the sign-in.
   Future<void> signIn(
     ServerConnection connection, {
     required ConfirmBrowserLeg confirm,
+    bool privately = false,
   }) async {
     if (state is SignInInProgress || state is SignInSettling) return;
     final registry = ref.read(accountRegistryProvider);
@@ -136,6 +137,7 @@ class SignInController extends _$SignInController {
       final known = await registry.load();
       final account = await browserSignIn.signIn(
         connection,
+        privately: privately,
         // The wipe a start runs for an earlier sign-out can reach the
         // account while the browser is open.
         beforeStoring: (accountId) =>

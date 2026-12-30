@@ -106,7 +106,8 @@ FailureMessage describeSignInFailure(
       l10n.signInEndpointMissingSuggestion,
     ),
     AuthorizationCallbackException(
-      problem: AuthorizationCallbackProblem.stateMismatch,
+      problem: AuthorizationCallbackProblem.stateMismatch ||
+          AuthorizationCallbackProblem.issuerMismatch,
     ) =>
       message(
         l10n.signInDiscardedTitle,

@@ -31,6 +31,8 @@ final class ServerInfo {
     this.allowIconChanges = false,
     this.enabledProFeatures = const {},
     this.concurrentWrites,
+    this.oauthIssuer,
+    this.oauthRefreshCodedRefusals = false,
   });
 
   /// Null when the server reported a version string we cannot interpret.
@@ -70,6 +72,16 @@ final class ServerInfo {
   /// False on SQLite-backed servers, where writes must be serialized.
   /// Null on servers older than 2.4.0, which do not report it.
   final bool? concurrentWrites;
+
+  /// `oauth_issuer`, exactly as the server sent it: the canonical HTTPS
+  /// public URL its authorization callback names in `iss`. Null on servers
+  /// that do not report it.
+  final String? oauthIssuer;
+
+  /// `oauth_refresh_coded_refusals`: every refusal of a token refresh
+  /// carries a domain code, so a bare 401 is not the server's answer.
+  /// False when absent.
+  final bool oauthRefreshCodedRefusals;
 }
 
 @immutable

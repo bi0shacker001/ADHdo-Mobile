@@ -8,6 +8,7 @@ export 'src/auth/link_share_claims.dart';
 export 'src/auth/link_share_codes.dart';
 export 'src/auth/link_share_gone_interceptor.dart';
 export 'src/auth/oauth_client_config.dart';
+export 'src/auth/oauth_issuer.dart';
 export 'src/auth/oauth_token_client.dart';
 export 'src/dto/user_profile_codec.dart' show parseUserProfile;
 export 'src/dto/user_settings_codec.dart' show userSettingsFrom;

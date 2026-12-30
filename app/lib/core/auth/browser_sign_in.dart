@@ -80,7 +80,9 @@ final class BrowserSignIn {
   /// browser. With [expectedAccount], only that user is accepted.
   /// [beforeStoring] runs once the browser has told which account it is,
   /// before anything of its new session is stored, and a throw there ends
-  /// the sign-in. [beforeActivatingExisting] runs for an account already
+  /// the sign-in. [privately] opens the page without the browser's session
+  /// also for a server that allows sharing it. [beforeActivatingExisting]
+  /// runs for an account already
   /// on this device before it becomes active again. Throws
   /// `VikunjaFailure`, `AuthorizationCallbackException`,
   /// [WebAuthenticationFailed] or [SignedInAsDifferentUser]. Also throws
@@ -91,12 +93,17 @@ final class BrowserSignIn {
     Account? expectedAccount,
     Future<void> Function(String accountId)? beforeStoring,
     Future<void> Function(String accountId)? beforeActivatingExisting,
+    bool privately = false,
   }) async {
     final request = _createRequest(connection, _client);
     _log.info('Opening sign-in page at ${describeUriForLog(request.url)}');
     final callback = await _authenticator.authenticate(
       request.url,
       callbackUrlScheme: _client.redirectUri.scheme,
+      // The browser's session is shared only with a server that proved its
+      // issuer, which the callback is then checked against; [privately]
+      // keeps it out even then.
+      preferEphemeral: privately || !request.canShareBrowserSession,
     );
     if (callback == null) {
       _log.info('Sign-in cancelled');

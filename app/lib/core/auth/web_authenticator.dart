@@ -8,7 +8,15 @@ import 'package:vikunja_mobile/core/security/app_excursions.dart';
 abstract interface class WebAuthenticator {
   /// The URL the browser was redirected to, or null when the user closed the
   /// sheet.
-  Future<Uri?> authenticate(Uri url, {required String callbackUrlScheme});
+  ///
+  /// [preferEphemeral] keeps the browser's own cookies out of the sign-in;
+  /// false shares them, which callers allow only for a server whose callback
+  /// is bound to it by its issuer (`oauthSharedSessionIssuer`).
+  Future<Uri?> authenticate(
+    Uri url, {
+    required String callbackUrlScheme,
+    bool preferEphemeral = true,
+  });
 }
 
 enum WebAuthenticationProblem { noBrowser, failed }
@@ -34,16 +42,18 @@ final class FlutterWebAuthenticator implements WebAuthenticator {
   Future<Uri?> authenticate(
     Uri url, {
     required String callbackUrlScheme,
+    bool preferEphemeral = true,
   }) async {
     final String callback;
     try {
-      // Ephemeral, so a web login in the system browser is never redeemed
-      // silently: Vikunja has no consent screen and sends no `iss`, so a code
-      // from another server would be indistinguishable.
+      // Ephemeral unless the caller proved the server names its issuer, so a
+      // web login in the system browser is never redeemed silently: Vikunja
+      // has no consent screen and sends no `iss`, so a code from another
+      // server would be indistinguishable.
       Future<String> open() => FlutterWebAuth2.authenticate(
         url: url.toString(),
         callbackUrlScheme: callbackUrlScheme,
-        options: const FlutterWebAuth2Options(preferEphemeral: true),
+        options: FlutterWebAuth2Options(preferEphemeral: preferEphemeral),
       );
       callback = await (excursions?.roundTrip(open) ?? open());
     } on PlatformException catch (error) {

@@ -8,11 +8,16 @@ import '../helpers/jwt.dart';
 const _v2Endpoint = 'https://tasks.example.com/vikunja/api/v2/oauth/token';
 const _v1Endpoint = 'https://tasks.example.com/vikunja/api/v1/oauth/token';
 
-ServerConnection _connection({required bool hasV2, ServerVersion? version}) {
+ServerConnection _connection({
+  required bool hasV2,
+  ServerVersion? version,
+  bool codedRefusals = false,
+}) {
   final info = ServerInfo(
     version:
         version ??
         (hasV2 ? const ServerVersion(2, 7, 0) : const ServerVersion(2, 3, 0)),
+    oauthRefreshCodedRefusals: codedRefusals,
   );
   final apiVersions = {ApiVersion.v1, if (hasV2) ApiVersion.v2};
   return ServerConnection(
@@ -351,6 +356,55 @@ void main() {
         );
       });
     }
+
+    // ADHdo 0.1.0 is not a Vikunja 2.7 by number but says so in /info.
+    group('ADHdo 0.1.0', () {
+      const version = ServerVersion(0, 1, 0);
+
+      Future<void> expectFailure(
+        FakeRoute route,
+        Matcher matcher,
+        bool coded,
+      ) => expectLater(
+        OAuthTokenClient(
+          fakeDio({_v2Endpoint: route}),
+          _connection(hasV2: true, version: version, codedRefusals: coded),
+        ).refresh('r'),
+        throwsA(matcher),
+      );
+
+      test('an uncoded 401 is not the session ending when it codes', () {
+        return expectFailure(
+          status(401),
+          isA<UnexpectedResponse>().having((f) => f.statusCode, 'status', 401),
+          true,
+        );
+      });
+
+      test("a proxy's 401 page is not the session ending when it codes", () {
+        return expectFailure(
+          html('<p>Sign in</p>', status: 401),
+          isA<UnexpectedResponse>(),
+          true,
+        );
+      });
+
+      test('the domain code 16002 ends the session when it codes', () {
+        return expectFailure(
+          errorFixture('v2_refresh_invalid_2.7.0'),
+          sessionEnded(SessionEndReason.invalidRefreshToken, code: 16002),
+          true,
+        );
+      });
+
+      test('an uncoded 401 still ends the session without the flag', () {
+        return expectFailure(
+          status(401),
+          sessionEnded(SessionEndReason.invalidRefreshToken),
+          false,
+        );
+      });
+    });
 
     test('a rotation race lost on SQLite is a server failure', () async {
       await expectRefreshFailure(

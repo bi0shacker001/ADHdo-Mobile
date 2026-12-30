@@ -10,6 +10,7 @@ class OverviewActions extends StatelessWidget {
     required this.onContinue,
     required this.onUseDifferentServer,
     this.isSettling = false,
+    this.onContinuePrivately,
     this.onCreateAccount,
     this.onForgotPassword,
     this.registrationNeedsInvitation = false,
@@ -23,6 +24,10 @@ class OverviewActions extends StatelessWidget {
   /// stays possible.
   final bool isSettling;
   final VoidCallback onContinue;
+
+  /// Signs in without the browser's session, offered only for a server
+  /// that would otherwise share it; without it that button is hidden.
+  final VoidCallback? onContinuePrivately;
   final VoidCallback onUseDifferentServer;
   final VoidCallback? onCreateAccount;
   final VoidCallback? onForgotPassword;
@@ -36,6 +41,7 @@ class OverviewActions extends StatelessWidget {
       l10n.useDifferentServer,
       textAlign: TextAlign.center,
     );
+    final onContinuePrivately = this.onContinuePrivately;
     final onCreateAccount = this.onCreateAccount;
     final onForgotPassword = this.onForgotPassword;
     return Column(
@@ -49,6 +55,11 @@ class OverviewActions extends StatelessWidget {
             waitingLabel: isSettling ? l10n.signInFinishingSignOut : null,
             onPressed: onContinue,
           ),
+          if (onContinuePrivately != null)
+            TextButton(
+              onPressed: isSigningIn || isSettling ? null : onContinuePrivately,
+              child: Text(l10n.signInPrivately, textAlign: TextAlign.center),
+            ),
           const SizedBox(height: 4),
           if (registrationNeedsInvitation)
             Padding(

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vikunja_api/vikunja_api.dart' show oauthSharedSessionIssuer;
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/layout/readable_app_bar.dart';
@@ -94,10 +95,17 @@ class _ServerOverviewScreenState extends ConsumerState<ServerOverviewScreen> {
     }
   }
 
-  void _continueToSignIn(ServerConnection connection) => unawaited(
+  void _continueToSignIn(
+    ServerConnection connection, {
+    bool privately = false,
+  }) => unawaited(
     ref
         .read(signInControllerProvider.notifier)
-        .signIn(connection, confirm: browserLegConfirmation(context, ref)),
+        .signIn(
+          connection,
+          confirm: browserLegConfirmation(context, ref),
+          privately: privately,
+        ),
   );
 
   // The web's login page links to its registration form and comes back
@@ -177,6 +185,10 @@ class _ServerOverviewScreenState extends ConsumerState<ServerOverviewScreen> {
       isSigningIn: isSigningIn,
       isSettling: isSettling,
       onContinue: () => _continueToSignIn(connection),
+      onContinuePrivately:
+          signInMethod != null && oauthSharedSessionIssuer(connection) != null
+          ? () => _continueToSignIn(connection, privately: true)
+          : null,
       onUseDifferentServer: () {
         _dropSettling();
         widget.adding ? context.pop() : context.go(AppRoutes.connect);

@@ -144,7 +144,9 @@ final class OAuthTokenClient {
     _ => failure,
   };
 
-  bool get _codesRefusals => _connection.info.version?.isAtLeast(2, 7) ?? false;
+  bool get _codesRefusals =>
+      _connection.info.oauthRefreshCodedRefusals ||
+      (_connection.info.version?.isAtLeast(2, 7) ?? false);
 }
 
 bool _isSuccess(int? status) => status != null && status >= 200 && status < 300;

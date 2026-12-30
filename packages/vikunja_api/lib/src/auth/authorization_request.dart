@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:meta/meta.dart';
 import 'package:vikunja_api/src/auth/oauth_client_config.dart';
+import 'package:vikunja_api/src/auth/oauth_issuer.dart';
 import 'package:vikunja_api/src/auth/pkce.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 
@@ -14,6 +15,7 @@ final class AuthorizationRequest {
     required this.state,
     required this.codeVerifier,
     required this.client,
+    this.expectedIssuer,
   });
 
   /// Builds `{frontend_url}oauth/authorize?...` with PKCE S256. Without a
@@ -34,16 +36,7 @@ final class AuthorizationRequest {
     final source = random ?? Random.secure();
     final codeVerifier = generateCodeVerifier(random: source);
     final state = generateState(random: source);
-    final advertised = connection.info.frontendUrl;
-    // Never downgrade an https server's sign-in page, e.g. for a stale
-    // `service.publicurl` behind a TLS proxy. Upgrading the advertised URL
-    // instead could hit a port without TLS.
-    final frontend =
-        advertised == null ||
-            (connection.rootUri.isScheme('https') &&
-                !advertised.isScheme('https'))
-        ? connection.rootUri
-        : advertised;
+    final frontend = oauthFrontendFor(connection);
     final basePath = frontend.path.endsWith('/')
         ? frontend.path
         : '${frontend.path}/';
@@ -66,6 +59,7 @@ final class AuthorizationRequest {
       state: state,
       codeVerifier: codeVerifier,
       client: client,
+      expectedIssuer: oauthSharedSessionIssuer(connection),
     );
   }
 
@@ -73,6 +67,15 @@ final class AuthorizationRequest {
   final String state;
   final String codeVerifier;
   final OAuthClientConfig client;
+
+  /// The `iss` the callback must carry, exactly, when the server proved to
+  /// name its issuer (`oauthSharedSessionIssuer`); null for a legacy or
+  /// unrecognized server, whose callback is not checked for it.
+  final String? expectedIssuer;
+
+  /// The sign-in may share the browser's session, because the callback is
+  /// bound to the server by its issuer.
+  bool get canShareBrowserSession => expectedIssuer != null;
 
   /// Validates the redirect the browser returned and extracts the code.
   /// Throws an `AuthorizationCallbackException`.
@@ -86,8 +89,10 @@ final class AuthorizationRequest {
       );
     }
     final Map<String, String> parameters;
+    final Map<String, List<String>> allParameters;
     try {
       parameters = callback.queryParameters;
+      allParameters = callback.queryParametersAll;
     } on FormatException {
       throw const AuthorizationCallbackException(
         AuthorizationCallbackProblem.wrongRedirect,
@@ -97,6 +102,17 @@ final class AuthorizationRequest {
       throw const AuthorizationCallbackException(
         AuthorizationCallbackProblem.stateMismatch,
       );
+    }
+    // Before anything else of the response is believed: exactly one `iss`,
+    // exactly the issuer `/info` named.
+    final expectedIssuer = this.expectedIssuer;
+    if (expectedIssuer != null) {
+      final issuers = allParameters['iss'] ?? const <String>[];
+      if (issuers.length != 1 || issuers.single != expectedIssuer) {
+        throw const AuthorizationCallbackException(
+          AuthorizationCallbackProblem.issuerMismatch,
+        );
+      }
     }
     if (parameters['error'] case final error? when error.isNotEmpty) {
       throw AuthorizationCallbackException(
@@ -130,6 +146,10 @@ bool _constantTimeEquals(String a, String b) {
 enum AuthorizationCallbackProblem {
   wrongRedirect,
   stateMismatch,
+
+  /// The callback's `iss` is missing, repeated or not the issuer the server
+  /// reported, so the response may come from another server.
+  issuerMismatch,
   missingCode,
 
   /// The authorization server redirected with an RFC 6749 `error`. Vikunja's

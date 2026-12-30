@@ -70,6 +70,11 @@ ServerInfo parseServerInfo(Map<String, Object?> json, {Uri? serverRoot}) {
       final bool value => value,
       _ => null,
     },
+    oauthIssuer: switch (json['oauth_issuer']) {
+      final String issuer when issuer.isNotEmpty => issuer,
+      _ => null,
+    },
+    oauthRefreshCodedRefusals: _bool(json['oauth_refresh_coded_refusals']),
   );
 }
 

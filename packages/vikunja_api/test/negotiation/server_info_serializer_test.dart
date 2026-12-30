@@ -227,6 +227,40 @@ void main() {
     _expectSameInfo(parseServerInfo(serverInfoToJson(info)), info);
   });
 
+  test('the OAuth issuer and coded refusals round-trip', () {
+    final info = parseServerInfo(const {
+      'version': '0.1.0',
+      'oauth_issuer': 'https://tasks.example.com/',
+      'oauth_refresh_coded_refusals': true,
+    });
+
+    expect(info.oauthIssuer, 'https://tasks.example.com/');
+    expect(info.oauthRefreshCodedRefusals, isTrue);
+    final stored = serverInfoToJson(info);
+    expect(stored['oauth_issuer'], 'https://tasks.example.com/');
+    expect(stored['oauth_refresh_coded_refusals'], isTrue);
+    final restored = parseServerInfo(stored);
+    expect(restored.oauthIssuer, 'https://tasks.example.com/');
+    expect(restored.oauthRefreshCodedRefusals, isTrue);
+    expect(serverInfoToJson(restored), stored);
+  });
+
+  test('absent, empty or mistyped issuer fields default to none', () {
+    for (final extra in <Map<String, Object?>>[
+      {},
+      {'oauth_issuer': '', 'oauth_refresh_coded_refusals': 'true'},
+      {'oauth_issuer': 5, 'oauth_refresh_coded_refusals': null},
+    ]) {
+      final info = parseServerInfo({'version': 'v2.7.0', ...extra});
+
+      expect(info.oauthIssuer, isNull);
+      expect(info.oauthRefreshCodedRefusals, isFalse);
+      final stored = serverInfoToJson(info);
+      expect(stored.containsKey('oauth_issuer'), isFalse);
+      expect(stored.containsKey('oauth_refresh_coded_refusals'), isFalse);
+    }
+  });
+
   test('an unreadable version string stays as reported', () {
     final info = parseServerInfo(const {'version': 'custom-build'});
 

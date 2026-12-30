@@ -308,6 +308,7 @@ final class _VikunjaWebApp implements WebAuthenticator {
   Future<Uri?> authenticate(
     Uri url, {
     required String callbackUrlScheme,
+    bool preferEphemeral = true,
   }) async {
     opened.add(url);
     final query = url.queryParameters;

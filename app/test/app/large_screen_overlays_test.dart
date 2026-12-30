@@ -586,7 +586,7 @@ void main() {
         );
       }
     }
-    expect(found, 11);
+    expect(found, 12); // Includes the adaptive Task support form.
   });
 
   test('every Material date and time picker is built by '

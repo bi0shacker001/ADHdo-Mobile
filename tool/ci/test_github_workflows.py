@@ -264,7 +264,7 @@ class GitHubWorkflowsTest(unittest.TestCase):
     def test_triggers(self):
         ci = triggers(self.ci)
         self.assertEqual(set(ci), {'push', 'pull_request', 'schedule', 'workflow_dispatch', 'workflow_call'})
-        self.assertEqual(ci['push'], {'branches': ['develop']})
+        self.assertEqual(ci['push'], {'branches': ['develop', 'unstable']})
         self.assertEqual(ci['schedule'], [{'cron': '23 5 * * 1'}])
         for event in ('pull_request', 'workflow_dispatch', 'workflow_call'):
             with self.subTest(event):
@@ -483,6 +483,25 @@ class GitHubWorkflowsTest(unittest.TestCase):
                 scripts = {script for line in runs(self.ci['jobs'][name]) for script in SCRIPT.findall(line)}
                 self.assertEqual(scripts, expected)
         self.assertLessEqual(set(RELEASE_JOBS), set(self.release['jobs']))
+
+    def test_adhdo_unstable_artifacts_are_unsigned_and_fork_bound(self):
+        guard = ("github.repository == 'bi0shacker001/ADHdo-Mobile' && "
+                 "github.repository_id == '1517599231' && github.ref == 'refs/heads/unstable'")
+        outputs = {'android': ('ADHdo-Android-unsigned', 'app/build/app/outputs/flutter-apk/app-release.apk'),
+                   'ios': ('ADHdo-iOS-unsigned-app', 'app/build/ios/iphoneos/ADHdo-unsigned.zip')}
+        for platform, (name, path) in outputs.items():
+            with self.subTest(platform):
+                job = self.ci['jobs'][platform]
+                build = step_running(job, f'tool/ci/{platform}.sh')
+                self.assertEqual(build['env'], {'ADHDO_UNSTABLE_ARTIFACT': '${{ ' + guard + ' }}'})
+                (upload,) = steps_using(job, 'actions/upload-artifact')
+                self.assertEqual(upload['if'], guard)
+                self.assertEqual(upload['with'], {'name': name + '-${{ github.sha }}', 'path': path,
+                                                  'if-no-files-found': 'error', 'retention-days': 14})
+                self.assertGreater(steps(job).index(upload), steps(job).index(build))
+                self.assertEqual(job['permissions'], {'contents': 'read'})
+                self.assertNotIn('environment', job)
+                self.assertNotIn('secrets.', json.dumps(job))
 
     def test_the_required_checks_gather_every_other_job(self):
         jobs = self.ci['jobs']

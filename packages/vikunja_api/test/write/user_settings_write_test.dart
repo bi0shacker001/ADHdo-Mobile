@@ -401,6 +401,13 @@ void main() {
       presentation: TaskSupportPresentation.checklist,
     );
 
+    UserSettingsWritePort profilePort(Dio dio) => _port(
+      dio,
+      version: '0.1.0',
+      mergePatchInfo: true,
+      profileVersion: 1,
+    );
+
     Dio patching() => fakeDio({
       '$_v2/user/settings/general': _captured('v2_patch'),
       '$_v2/user': _captured('v2_user_after_patch'),
@@ -410,7 +417,7 @@ void main() {
         'beside other settings', () async {
       final dio = patching();
 
-      await _port(dio, profileVersion: 1).update(
+      await profilePort(dio).update(
         const UserSettingsChanges(
           minimumPriority: 4,
           taskSupport: TaskSupportEdit(
@@ -438,7 +445,7 @@ void main() {
     test('a new profile sends the defaults whole', () async {
       final dio = patching();
 
-      await _port(dio, profileVersion: 1).update(
+      await profilePort(dio).update(
         const UserSettingsChanges(
           taskSupport: TaskSupportEdit(draft: TaskSupportProfile.defaults),
         ),
@@ -454,7 +461,7 @@ void main() {
     test('clearing sends an explicit null', () async {
       final dio = patching();
 
-      await _port(dio, profileVersion: 1).update(
+      await profilePort(dio).update(
         const UserSettingsChanges(
           taskSupport: TaskSupportEdit(baseline: baseline),
         ),
@@ -469,7 +476,7 @@ void main() {
     test('an edit that changes nothing sends nothing', () async {
       final dio = fakeDio({'$_v2/user': _captured('v2_user_after_patch')});
 
-      await _port(dio, profileVersion: 1).update(
+      await profilePort(dio).update(
         const UserSettingsChanges(
           taskSupport: TaskSupportEdit(baseline: baseline, draft: baseline),
         ),
@@ -487,7 +494,7 @@ void main() {
       });
 
       await expectLater(
-        _port(dio, profileVersion: 1).update(
+        profilePort(dio).update(
           const UserSettingsChanges(
             minimumPriority: 4,
             taskSupport: TaskSupportEdit(draft: TaskSupportProfile.defaults),
@@ -504,10 +511,15 @@ void main() {
         taskSupport: TaskSupportEdit(draft: TaskSupportProfile.defaults),
       );
       for (final port in <UserSettingsWritePort Function(Dio)>[
-        (dio) => _port(dio),
-        (dio) => _port(dio, profileVersion: 2),
-        (dio) => _port(dio, version: '2.6.0', profileVersion: 1),
-        (dio) => _port(dio, version: 'v1', profileVersion: 1),
+        _port,
+        (dio) => _port(dio, mergePatchInfo: true, profileVersion: 2),
+        (dio) => _port(dio, version: '2.9.0', profileVersion: 1),
+        (dio) => _port(
+          dio,
+          version: 'v1',
+          mergePatchInfo: true,
+          profileVersion: 1,
+        ),
       ]) {
         final dio = patching();
 
@@ -533,7 +545,7 @@ void main() {
         ]),
       });
 
-      await _port(dio, profileVersion: 1).update(_put);
+      await profilePort(dio).update(_put);
 
       expect(_calls(dio), contains('PUT $_v2/user/settings/general'));
     });

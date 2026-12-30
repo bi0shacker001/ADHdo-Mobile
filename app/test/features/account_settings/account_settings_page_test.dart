@@ -1541,7 +1541,7 @@ void main() {
         tester,
         connection: taskSupportServer(),
         state: const AccountSettingsState(
-          settings: UserSettings(taskSupport: TaskSupportProfile()),
+          settings: UserSettings(taskSupport: TaskSupportProfile.defaults),
         ),
       );
 

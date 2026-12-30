@@ -154,7 +154,6 @@ void main() {
           isFocusable: true,
           hasSelectedState: true,
           hasExpandedState: true,
-          isExpanded: false,
         ),
       );
 

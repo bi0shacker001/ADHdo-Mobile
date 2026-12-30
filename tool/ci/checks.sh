@@ -17,6 +17,9 @@ before="$(app_lib_state)"
 setup_flutter_with_codegen
 if [[ "$(app_lib_state)" != "$before" ]]; then
   git status --short -- app/lib
+  if [[ "${CI:-}" == true ]]; then
+    git diff --no-ext-diff -- ':(glob)app/lib/**/*.g.dart'
+  fi
   echo "error: generated code is stale. Run: cd app && dart run build_runner build" >&2
   exit 1
 fi

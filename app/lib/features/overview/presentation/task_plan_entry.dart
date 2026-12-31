@@ -7,8 +7,8 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_logic/vikunja_logic.dart' show TaskById;
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
-import 'package:vikunja_mobile/core/time/clock_tick_provider.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
+import 'package:vikunja_mobile/core/time/clock_tick_provider.dart';
 import 'package:vikunja_mobile/features/overview/application/task_plan_provider.dart';
 import 'package:vikunja_mobile/features/sync/application/offline_state.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/moment_formatter.dart';
@@ -258,10 +258,10 @@ List<String> _details(
   final deadline = item.deadline;
   return [
     if (item.sharedToday) l10n.taskPlanYourShare,
-    if (deadline != null)
-      deadline.isBefore(now)
-          ? l10n.taskPlanWasDue(formatter.absolute(deadline))
-          : l10n.taskPlanDeadline(formatter.absolute(deadline)),
+    if (deadline != null && deadline.isBefore(now))
+      l10n.taskPlanWasDue(formatter.absolute(deadline))
+    else if (deadline != null)
+      l10n.taskPlanDeadline(formatter.absolute(deadline)),
     if (deadline != null && item.recommendedAt.isAfter(deadline))
       l10n.taskPlanRecommendedFrom(formatter.absolute(item.recommendedAt)),
   ];

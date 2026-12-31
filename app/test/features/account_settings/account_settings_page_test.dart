@@ -1607,6 +1607,25 @@ void main() {
       expect(repository().changes.last.taskSupportEdit!.draft, isNull);
       expect(repository().state.settings.taskSupport, isNull);
     });
+
+    testWidgets('an edit saved after the connection went away writes '
+        'nothing and says so', (tester) async {
+      await pumpPage(tester, connection: taskSupportServer());
+      await openForm(tester);
+
+      data.engine.emit(
+        SyncFailed(
+          failure: const NetworkFailure(NetworkProblem.unreachable),
+          lastSyncedAt: DateTime.now(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tapInForm(tester, en.taskSupportSave);
+
+      expect(repository().changes, isEmpty);
+      expect(find.text(en.accountSettingsNeedsConnection), findsWidgets);
+      expect(repository().state.settings.taskSupport, isNull);
+    });
   });
 
   testWidgets('is in German', (tester) async {

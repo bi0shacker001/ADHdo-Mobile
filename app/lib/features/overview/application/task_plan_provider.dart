@@ -95,6 +95,41 @@ final Provider<bool> taskPlanGateProvider = Provider.autoDispose<bool>((ref) {
       );
 });
 
+/// Whether the Overview offers the optional task support settings, as the
+/// web's Home does before a profile exists: a signed-in user on an exact
+/// connection that can show the plan and save the profile, whose loaded
+/// settings hold no profile. Nothing is read from the server for it.
+final Provider<bool> taskSupportOfferProvider = Provider.autoDispose<bool>((
+  ref,
+) {
+  final accountId = ref.watch(activeAccountIdProvider);
+  if (accountId == null || ref.watch(activeAccountIsGuestProvider)) {
+    return false;
+  }
+  final supported = ref.watch(
+    accountsProvider.select(
+      (accounts) => switch (accounts.unwrapPrevious().value?.find(accountId)) {
+        final entry? =>
+          entry.connection.supportsTaskPlan &&
+              entry.connection.supportsTaskSupportProfile &&
+              !entry.account.needsReauth,
+        null => false,
+      },
+    ),
+  );
+  if (!supported) return false;
+  // Not while the settings are still read: the offer must not flash for an
+  // account that has a profile.
+  return ref.watch(
+    userSettingsProvider.select(
+      (settings) => switch (settings.unwrapPrevious().value) {
+        final loaded? => loaded.taskSupport == null,
+        null => false,
+      },
+    ),
+  );
+});
+
 /// Null when [taskPlanGateProvider] is false. Otherwise the plan, read
 /// fresh whenever the account, the settings or the local day change; a
 /// failure stays an error, never an empty plan.

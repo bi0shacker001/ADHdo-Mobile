@@ -11067,5 +11067,51 @@
   "taskPlanTimeZoneUnavailable": "The focus plan is unavailable because this device does not tell its time zone.",
   "@taskPlanTimeZoneUnavailable": {
     "description": "In the focus plan when the device's exact time zone cannot be read, so no plan is asked for."
+  },
+  "taskPlanYourShare": "Your share today",
+  "@taskPlanYourShare": {
+    "description": "Beside a planned task that is shared with other members, for the part that is the user's today; as the web's Home says it."
+  },
+  "taskPlanDeadline": "Due {when}",
+  "@taskPlanDeadline": {
+    "description": "Beside a planned task with a real deadline that has not passed, shown whatever the ADHdo Home settings are; when is the date and time, for example 12/12/2026, 5:00 PM.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "12/12/2026, 5:00 PM"
+      }
+    }
+  },
+  "taskPlanWasDue": "Was due {when}",
+  "@taskPlanWasDue": {
+    "description": "Beside a planned task whose deadline has passed, stated as a fact and not as a warning; when is the date and time, for example 12/9/2026, 5:00 PM.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "12/9/2026, 5:00 PM"
+      }
+    }
+  },
+  "taskPlanRecommendedFrom": "Recommended from {when}",
+  "@taskPlanRecommendedFrom": {
+    "description": "Beside a planned task the server recommends only after its deadline; when is the date and time, for example 12/13/2026, 9:00 AM.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "12/13/2026, 9:00 AM"
+      }
+    }
+  },
+  "taskPlanSettings": "Change how the plan is shown",
+  "@taskPlanSettings": {
+    "description": "Button under the open focus plan that opens the account settings, where the ADHdo Home task support settings are edited."
+  },
+  "taskSupportOfferTitle": "Task support (optional)",
+  "@taskSupportOfferTitle": {
+    "description": "Title of the one Overview entry shown before the ADHdo Home task support settings are configured; it opens the account settings and saves nothing by itself."
+  },
+  "taskSupportOfferSubtitle": "Choose how a focus plan shows today's tasks",
+  "@taskSupportOfferSubtitle": {
+    "description": "Subtitle of the optional task support entry on the Overview."
   }
 }

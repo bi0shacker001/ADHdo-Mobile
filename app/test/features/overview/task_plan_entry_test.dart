@@ -8,6 +8,7 @@ import 'package:vikunja_api/vikunja_api.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/core/filters/filter_zone.dart';
 import 'package:vikunja_mobile/core/platform/device_time_zone.dart';
+import 'package:vikunja_mobile/features/account_settings/presentation/account_settings_page.dart';
 import 'package:vikunja_mobile/features/overview/application/task_plan_provider.dart';
 import 'package:vikunja_mobile/features/overview/presentation/task_plan_entry.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
@@ -18,15 +19,23 @@ import '../../helpers/sample_data.dart';
 import '../../helpers/server_connections.dart';
 import '../../helpers/sync_fakes.dart';
 
-TaskPlanItem _item(int id, String title, {int effort = 2}) => TaskPlanItem(
+TaskPlanItem _item(
+  int id,
+  String title, {
+  int effort = 2,
+  DateTime? deadline,
+  DateTime? recommendedAt,
+  bool sharedToday = false,
+}) => TaskPlanItem(
   id: id,
   projectId: 1,
   title: title,
   effort: effort,
-  recommendedAt: DateTime.utc(2026),
+  recommendedAt: recommendedAt ?? DateTime.utc(2026),
   skipUntil: DateTime.utc(2026),
   claimable: true,
-  sharedToday: false,
+  sharedToday: sharedToday,
+  deadline: deadline,
 );
 
 final class _Port implements TaskPlanPort {
@@ -107,6 +116,23 @@ void main() {
       expect(port.calls, 0);
     });
 
+    testWidgets('apart from one optional task support link, which only '
+        'opens the account settings', (tester) async {
+      final port = _Port(() async => _plan());
+      await pump(tester, port: port, profile: null);
+
+      final offer = find.text(en.taskSupportOfferTitle);
+      expect(offer, findsOneWidget);
+      await tester.ensureVisible(offer);
+      await tester.pumpAndSettle();
+      await tester.tap(offer);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AccountSettingsPage), findsOneWidget);
+      expect(data.shared.settings.taskSupport, isNull);
+      expect(port.calls, 0);
+    });
+
     for (final (name, connection) in [
       ('no plan version', taskPlanServer(planVersion: null)),
       ('plan version 2', taskPlanServer(planVersion: 2)),
@@ -120,7 +146,113 @@ void main() {
         expect(find.byType(TaskRow), findsWidgets);
         expect(port.calls, 0);
       });
+
+      testWidgets('and no task support link on a server with $name', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          port: _Port(() async => _plan()),
+          connection: connection,
+          profile: null,
+        );
+
+        expect(find.text(en.taskSupportOfferTitle), findsNothing);
+      });
     }
+  });
+
+  testWidgets('a configured profile gets no offer, and the open plan links '
+      'to its settings', (tester) async {
+    await pump(tester, port: _Port(() async => _plan()));
+    expect(find.text(en.taskSupportOfferTitle), findsNothing);
+    await open(tester);
+
+    final link = find.text(en.taskPlanSettings);
+    await tester.ensureVisible(link);
+    await tester.pumpAndSettle();
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AccountSettingsPage), findsOneWidget);
+  });
+
+  group('the deadline and share stay visible whatever the profile', () {
+    Finder inPlan(String text) => find.descendant(
+      of: find.byType(TaskPlanEntry),
+      matching: find.textContaining(text),
+    );
+
+    testWidgets('next: a shared task with a deadline still ahead', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        port: _Port(
+          () async => _plan(
+            selected: [
+              _item(
+                2,
+                'Call mum',
+                deadline: DateTime.utc(2026, 10, 20, 17),
+                sharedToday: true,
+              ),
+            ],
+          ),
+        ),
+      );
+      await open(tester);
+
+      expect(
+        inPlan(
+          '${en.taskPlanNext} · ${en.taskPlanEffort(2)} · '
+          '${en.taskPlanYourShare} · ${en.taskPlanDeadline('')}',
+        ),
+        findsOneWidget,
+      );
+      expect(inPlan(en.taskPlanWasDue('')), findsNothing);
+    });
+
+    testWidgets('checklist without effort: a passed deadline is stated as '
+        'a fact, with a recommendation after it', (tester) async {
+      await pump(
+        tester,
+        port: _Port(
+          () async => _plan(
+            selected: [
+              _item(
+                2,
+                'Call mum',
+                deadline: DateTime.utc(2026, 10, 1, 17),
+                recommendedAt: DateTime.utc(2026, 10, 2, 9),
+              ),
+              _item(3, 'Write report'),
+            ],
+          ),
+        ),
+        profile: const TaskSupportProfile(
+          presentation: TaskSupportPresentation.checklist,
+          showEffort: false,
+        ),
+      );
+      await open(tester);
+
+      expect(inPlan(en.taskPlanWasDue('')), findsOneWidget);
+      expect(inPlan(en.taskPlanRecommendedFrom('')), findsOneWidget);
+      expect(inPlan(en.taskPlanDeadline('')), findsNothing);
+      expect(inPlan(en.taskPlanYourShare), findsNothing);
+      expect(inPlan(en.taskPlanEffort(2)), findsNothing);
+      // The task without deadline or share has no detail line at all.
+      final tiles = tester
+          .widgetList<ListTile>(
+            find.descendant(
+              of: find.byType(TaskPlanEntry),
+              matching: find.byType(ListTile),
+            ),
+          )
+          .toList();
+      expect(tiles.last.subtitle, isNull);
+    });
   });
 
   testWidgets('is closed and reads nothing until opened; the entry is a '

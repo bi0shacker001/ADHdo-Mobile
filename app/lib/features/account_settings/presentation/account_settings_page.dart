@@ -377,8 +377,15 @@ class _AccountSettingsPageState extends ConsumerState<AccountSettingsPage>
     if (active == null || active.id != entry.id || active.account.needsReauth) {
       return;
     }
-    if (ref.read(offlineProvider) != null ||
-        !active.connection.supportsTaskSupportProfile) {
+    if (!active.connection.supportsTaskSupportProfile) return;
+    // The connection went away while the form was open: the edit is not
+    // saved, and the user is told so rather than left to think it was.
+    if (ref.read(offlineProvider) != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.accountSettingsNeedsConnection)),
+        );
       return;
     }
     await _save(

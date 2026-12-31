@@ -11003,5 +11003,12 @@
   "taskPlanDayCompleteBody": "Du hast {done} Aufwandspunkte erledigt und damit dein heutiges Budget von {budget} erreicht.",
   "taskPlanOffline": "Der Fokusplan benötigt eine Verbindung zu deinem Server.",
   "taskPlanFailed": "Der Fokusplan konnte nicht geladen werden.",
-  "taskPlanTimeZoneUnavailable": "Der Fokusplan ist nicht verfügbar, weil dieses Gerät seine Zeitzone nicht angibt."
+  "taskPlanTimeZoneUnavailable": "Der Fokusplan ist nicht verfügbar, weil dieses Gerät seine Zeitzone nicht angibt.",
+  "taskPlanYourShare": "Dein Anteil heute",
+  "taskPlanDeadline": "Fällig {when}",
+  "taskPlanWasDue": "War fällig {when}",
+  "taskPlanRecommendedFrom": "Empfohlen ab {when}",
+  "taskPlanSettings": "Darstellung des Plans ändern",
+  "taskSupportOfferTitle": "Aufgabenunterstützung (optional)",
+  "taskSupportOfferSubtitle": "Wähle, wie ein Fokusplan die heutigen Aufgaben zeigt"
 }
